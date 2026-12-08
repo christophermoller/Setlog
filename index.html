@@ -17,15 +17,9 @@
 <style>
 /* Layout: one phone column. A scrolling screen, then an optional minimized-workout bar and the tab bar; sheets slide up over everything. Each theme is a token set on :root[data-app-theme]. */
 :root{--bg:#2F4F57;--card:#385C64;--card2:#44797D;--text:#EDF7FE;--muted:#C9E1F3;--accent:#FF8C75;--accent-text:#FF9F8B;--on-accent:#2F4F57;--glow:#3E8C93;--glow-op:.55;--dim:#6E979C;--line:#44797D;--back:#14252A;color-scheme:dark}
-:root[data-app-theme="forest"]{--bg:#142F1E;--card:#1F432B;--card2:#316339;--text:#F7FEE9;--muted:#B4CDB6;--accent:#B1E556;--accent-text:#B1E556;--on-accent:#142F1E;--dim:#4F7A56;--line:#316339;--back:#07140B;color-scheme:dark}
-:root[data-app-theme="oxblood"]{--bg:#2A0D12;--card:#3A141B;--card2:#4E1C25;--text:#F8EDE6;--muted:#D8B9B2;--accent:#F2E3D5;--accent-text:#E8C9B0;--on-accent:#2A0D12;--dim:#7A4A52;--line:#4E1C25;--back:#12050A;color-scheme:dark}
 :root[data-app-theme="graphite"]{--bg:#141415;--card:#1B1B1D;--card2:#262628;--text:#EDEDED;--muted:#A1A1A6;--accent:#D4D4D8;--accent-text:#C4C4C9;--on-accent:#141415;--dim:#4A4A4E;--line:#2A2A2C;--back:#000000;--glow:#3A3A3E;--glow-op:.5;color-scheme:dark}
 :root[data-app-theme="dusk"]{--bg:#262A35;--card:#2F3441;--card2:#3A404F;--text:#F3F0F2;--muted:#A1A6B4;--accent:#EC8E7C;--accent-text:#F0A190;--on-accent:#2A1F26;--dim:#5A6070;--line:#3A404F;--back:#14161C;--glow:#9E4F84;--glow-op:.55;--g-grad:linear-gradient(90deg,color-mix(in srgb,#9E4F84 70%,transparent),color-mix(in srgb,#EC8E7C 70%,transparent));color-scheme:dark}
 :root[data-app-theme="rose"]{--bg:#3A2630;--card:#4A313D;--card2:#5D3E4D;--text:#FCF1F4;--muted:#E3C5D0;--accent:#F5A9BC;--accent-text:#F7B8C8;--on-accent:#3A2630;--dim:#7A5666;--line:#5D3E4D;--back:#1E1318;--glow:#C96F8E;--glow-op:.5;color-scheme:dark}
-:root[data-app-theme="silver"]{--bg:#77787B;--card:#838487;--card2:#909194;--text:#FFFFFF;--muted:#ECECEC;--accent:#E2603A;--accent-text:#FFC9B5;--on-accent:#FFFFFF;--dim:#A2A3A6;--line:#909194;--back:#3E3F41;--glow:#9A9B9E;--glow-op:.3;color-scheme:dark}
-:root[data-glass][data-app-theme="silver"]{--g-tint:80%;--g-tint2:64%}
-:root[data-app-theme="silver"] #aura{display:none}
-:root[data-app-theme="silver"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -329,7 +323,7 @@ svg .hit{cursor:pointer}
 .wsel button.on{color:var(--text);box-shadow:inset 0 0 0 2px var(--text)}
 .wsel.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .wsel .aa{font-size:30px;line-height:1.1;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Arial,sans-serif}
-.themes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
 .themes button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;padding:0;background:none;color:var(--muted);font-size:10.5px;font-weight:700;white-space:nowrap}
 .themes .sw{width:40px;height:40px;border-radius:50%;padding:0;align-items:center;justify-content:center;transition:box-shadow .2s ease}
 .themes .sw i{width:16px;height:16px;border-radius:50%;flex:none}
@@ -677,7 +671,7 @@ function makeSplit(tpl) {
 }
 
 /* ---------- state ---------- */
-var DEF = { v: 2, goal: 3, restBig: 120, restSmall: 90, sound: true, steps: { barbell: 2.5, dumbbell: 2, machine: 5 }, theme: 'teal', tracked: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Abs'], activeSplit: null, onboarded: false };
+var DEF = { v: 2, goal: 3, restBig: 120, restSmall: 90, sound: true, steps: { barbell: 2.5, dumbbell: 2, machine: 5 }, theme: 'dusk', tracked: ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Abs'], activeSplit: null, onboarded: false };
 var S = { settings: clone(DEF), splits: [], workouts: [], weights: [], active: null, custom: [] };
 var U = { route: 'home', stack: [], sheet: null };
 var db = null, dl = null;
@@ -771,10 +765,9 @@ function afterLoad() {
   if (U.route.indexOf('onb') === 0) U.route = 'home';
 }
 function applyTheme() {
-  var t = S.settings.theme || 'teal';
-  if (['sage', 'clay', 'midnight', 'bubblegum', 'sky', 'black'].indexOf(t) >= 0) t = S.settings.theme = 'teal';
-  if (t === 'teal') document.documentElement.removeAttribute('data-app-theme');
-  else document.documentElement.setAttribute('data-app-theme', t);
+  var t = S.settings.theme;
+  if (['graphite', 'dusk', 'rose'].indexOf(t) < 0) t = S.settings.theme = 'dusk';
+  document.documentElement.setAttribute('data-app-theme', t);
   if (S.settings.weight === 'geist') { S.settings.weight = 'book'; S.settings.font = 'geist'; }
   if (!S.settings.font) S.settings.font = S.settings.weight === 'book' ? 'sf' : 'classic';
   var wt = S.settings.weight === 'book' ? 'book' : 'bold';
@@ -1800,13 +1793,13 @@ function vSettings() {
   loadGeist();
   var s = S.settings;
   function stp(a, k, val, label) { return '<div class="row between"><span class="f1" style="font-size:15px">' + label + '</span><span class="mini-stepper"><button data-a="' + a + '" data-k="' + k + '" data-d="-1" aria-label="Less">−</button><b>' + val + '</b><button data-a="' + a + '" data-k="' + k + '" data-d="1" aria-label="More">+</button></span></div>'; }
-  var themes = [['teal', 'Teal', '#2F4F57', '#FF8C75', '#44797D'], ['forest', 'Forest', '#142F1E', '#B1E556', '#316339'], ['oxblood', 'Oxblood', '#2A0D12', '#F2E3D5', '#4E1C25'], ['graphite', 'Graphite', '#141415', '#EDEDED', '#262628'], ['dusk', 'Dusk', '#262A35', '#EC8E7C', '#9E4F84'], ['rose', 'Rosé', '#3A2630', '#F5A9BC', '#5D3E4D'], ['silver', 'Silver', '#77787B', '#E2603A', '#909194']];
+  var themes = [['graphite', 'Graphite', '#141415', '#EDEDED', '#262628'], ['dusk', 'Dusk', '#262A35', '#EC8E7C', '#9E4F84'], ['rose', 'Rosé', '#3A2630', '#F5A9BC', '#5D3E4D']];
   return '' + (U.stack.length ? '<button class="backlink" data-a="back">' + ic('back', 22) + 'Back</button>' : '') + '<h1 class="h1">Settings</h1>' +
     '<section class="col g6"><h2 class="label">Training</h2><div class="group">' + stp('sGoal', 'goal', s.goal, 'Weekly goal') + stp('sRest', 'restBig', mmss(s.restBig), 'Big lift rest') + stp('sRest', 'restSmall', mmss(s.restSmall), 'Small lift rest') +
     '<div class="row between"><span class="f1" style="font-size:15px">Sound when rest ends</span><button class="switch' + (s.sound ? ' on' : '') + '" role="switch" aria-checked="' + s.sound + '" aria-label="Sound when rest ends" data-a="sSound"><i></i></button></div>' +
     '<div class="row between"><span class="f1" style="font-size:15px">Haptics</span><button class="switch' + (s.haptics !== false ? ' on' : '') + '" role="switch" aria-checked="' + (s.haptics !== false) + '" aria-label="Haptics" data-a="sHaptics"><i></i></button></div></div></section>' +
     '<section class="col g6"><h2 class="label">Muscle groups to track</h2><div class="row g6" style="flex-wrap:wrap">' + MGROUPS.map(function (g) { var on = s.tracked.indexOf(g) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-a="sTrack" data-g="' + g + '">' + g + '</button>'; }).join('') + '</div></section>' +
-    '<section class="col g6"><h2 class="label">Appearance</h2><div class="group" style="margin-bottom:10px">' + (s.theme === 'silver' ? '' : '<div class="row between"><span class="f1" style="font-size:15px">Background animation</span><button class="switch' + (s.aura !== false ? ' on' : '') + '" role="switch" aria-checked="' + (s.aura !== false) + '" aria-label="Background animation" data-a="sAura"><i></i></button></div>') + '<div class="row between"><span class="f1" style="font-size:15px">Glass buttons</span><button class="switch' + (s.glass !== false ? ' on' : '') + '" role="switch" aria-checked="' + (s.glass !== false) + '" aria-label="Glass buttons" data-a="sGlass"><i></i></button></div></div><span class="small muted" style="margin:4px 4px 0">Font</span><div class="wsel" role="radiogroup" aria-label="Font" style="margin-bottom:10px">' + [['classic', 'Arial', 'Arial,Helvetica,sans-serif'], ['sf', 'SF Pro', '-apple-system,BlinkMacSystemFont,system-ui,sans-serif'], ['geist', 'Geist', "'Geist',-apple-system,system-ui,sans-serif"]].map(function (f) { var on = (s.font || 'classic') === f[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sFont" data-f="' + f[0] + '"><span class="aa" style="font-family:' + f[2].replace(/"/g, '') + '">Aa</span>' + f[1] + '</button>'; }).join('') + '</div><span class="small muted" style="margin:4px 4px 0">Weight</span><div class="wsel two" role="radiogroup" aria-label="Weight" style="margin-bottom:10px">' + [['bold', 'Bold', 700], ['book', 'Book', 400]].map(function (w) { var on = (s.weight === 'book' ? 'book' : 'bold') === w[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sWeight" data-w="' + w[0] + '"><span class="aa" style="font-weight:' + w[2] + '!important">Aa</span>' + w[1] + '</button>'; }).join('') + '</div><span class="small muted" style="margin:4px 4px 0">Theme</span><div class="themes" role="radiogroup" aria-label="Theme">' + themes.map(function (t) { var on = (s.theme || 'teal') === t[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sTheme" data-t="' + t[0] + '"><span class="sw" style="background:' + t[2] + ';box-shadow:inset 0 0 0 1px var(--line)"><i style="background:' + t[3] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div></section>' +
+    '<section class="col g6"><h2 class="label">Appearance</h2><div class="group" style="margin-bottom:10px">' + '<div class="row between"><span class="f1" style="font-size:15px">Background animation</span><button class="switch' + (s.aura !== false ? ' on' : '') + '" role="switch" aria-checked="' + (s.aura !== false) + '" aria-label="Background animation" data-a="sAura"><i></i></button></div>' + '<div class="row between"><span class="f1" style="font-size:15px">Glass buttons</span><button class="switch' + (s.glass !== false ? ' on' : '') + '" role="switch" aria-checked="' + (s.glass !== false) + '" aria-label="Glass buttons" data-a="sGlass"><i></i></button></div></div><span class="small muted" style="margin:4px 4px 0">Font</span><div class="wsel" role="radiogroup" aria-label="Font" style="margin-bottom:10px">' + [['classic', 'Arial', 'Arial,Helvetica,sans-serif'], ['sf', 'SF Pro', '-apple-system,BlinkMacSystemFont,system-ui,sans-serif'], ['geist', 'Geist', "'Geist',-apple-system,system-ui,sans-serif"]].map(function (f) { var on = (s.font || 'classic') === f[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sFont" data-f="' + f[0] + '"><span class="aa" style="font-family:' + f[2].replace(/"/g, '') + '">Aa</span>' + f[1] + '</button>'; }).join('') + '</div><span class="small muted" style="margin:4px 4px 0">Weight</span><div class="wsel two" role="radiogroup" aria-label="Weight" style="margin-bottom:10px">' + [['bold', 'Bold', 700], ['book', 'Book', 400]].map(function (w) { var on = (s.weight === 'book' ? 'book' : 'bold') === w[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sWeight" data-w="' + w[0] + '"><span class="aa" style="font-weight:' + w[2] + '!important">Aa</span>' + w[1] + '</button>'; }).join('') + '</div><span class="small muted" style="margin:4px 4px 0">Theme</span><div class="themes" role="radiogroup" aria-label="Theme">' + themes.map(function (t) { var on = s.theme === t[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sTheme" data-t="' + t[0] + '"><span class="sw" style="background:' + t[2] + ';box-shadow:inset 0 0 0 1px var(--line)"><i style="background:' + t[3] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div></section>' +
     (S.custom.some(function (c) { return !c.hidden && !c.override && false; }) ? '<section class="col g6"><h2 class="label">My exercises</h2><div class="col g6">' + S.custom.filter(function (c) { return !c.hidden; }).map(function (c) {
       return swipeRow('<div class="item" style="min-height:56px"><span class="col g2 f1"><b>' + esc(c.n) + '</b><span class="small muted">' + esc(c.g) + SEP + c.v.map(esc).join(SEP) + '</span></span></div>', swAct('cxDel', 'data-x="' + c.id + '"', 'trash', 'Delete', 'del'));
     }).join('') + '</div></section>' : '') +
