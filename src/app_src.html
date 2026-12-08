@@ -250,9 +250,6 @@ svg .hit{cursor:pointer}
 .pg-cur,.pg-peer{will-change:transform}
 .hlc{border:0;padding:12px 14px!important;border-radius:14px!important;text-align:left;color:var(--text);width:100%;cursor:pointer}
 .hlc.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 55%,transparent)!important}
-#tabs svg.tbounce{animation:tBounce .52s cubic-bezier(.3,1.5,.5,1)}
-@keyframes tBounce{0%{transform:scale(1)}28%{transform:scale(.8) translateY(1px)}62%{transform:scale(1.12) translateY(-2px)}100%{transform:none}}
-@media (prefers-reduced-motion: reduce){#tabs svg.tbounce{animation:none}}
 .unit{font-size:.58em;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
 .rl{display:inline-grid;overflow:hidden;vertical-align:bottom}
 .rl>span{grid-area:1/1}
@@ -346,7 +343,9 @@ svg .hit{cursor:pointer}
 .mini-rest{font-size:22px;font-weight:700;color:var(--accent-text)}
 #tabs{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px max(12px,env(safe-area-inset-right,0px)) max(6px,calc(env(safe-area-inset-bottom,0px) - 20px)) max(12px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 .5px 0 rgba(255,255,255,.14)}
 #tabs button:not(.wbtn) svg{box-sizing:content-box;padding:3px 16px;margin:-3px 0;border-radius:14px;transition:background .2s ease}
-#tabs button[aria-current="page"]:not(.wbtn) svg{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+#tabs > button{position:relative;z-index:1}
+#tabs .tind{position:absolute;left:0;top:0;z-index:0;border-radius:15px;background:color-mix(in srgb,var(--accent) 20%,transparent);pointer-events:none;transition:transform .45s cubic-bezier(.22,1,.36,1),width .45s cubic-bezier(.22,1,.36,1),height .45s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){#tabs .tind{transition:none}}
 .scr{padding-bottom:calc(24px + var(--tabh,0px))!important}
 .stickybar{bottom:calc(12px + var(--tabh,0px))!important}
 #tbar{position:absolute;left:0;right:0;top:0;z-index:15;height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 -.5px 0 rgba(255,255,255,.12);opacity:0;pointer-events:none;transition:opacity .18s ease}
@@ -357,7 +356,7 @@ svg .hit{cursor:pointer}
 #tabs button[aria-current="page"]{color:var(--accent-text)}
 #tabs .wbtn{gap:4px}
 #tabs .wbtn .wc{width:44px;height:30px;margin:-3px 0;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);transition:background .2s ease,color .2s ease}
-#tabs .wbtn[aria-current="page"] .wc{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-text)}
+#tabs .wbtn[aria-current="page"]:not(.live) .wc{background:transparent;color:var(--accent-text)}
 #tabs .wbtn.live .wc{background:var(--accent);color:var(--on-accent)}
 #tabs .wbtn .rt{color:var(--accent-text);font-variant-numeric:tabular-nums}
 .cal button{border:0;padding:0;font:inherit;font-style:normal;aspect-ratio:1;max-width:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums;background:var(--accent);color:var(--on-accent);font-weight:700}
@@ -933,7 +932,7 @@ function doRender() {
   var auraOn = S.settings.aura !== false; $('#aura').classList.toggle('on', auraOn); $('#app').classList.toggle('glass', auraOn);
   var tabsOn = !NOTABS[U.route];
   $('#tabs').hidden = !tabsOn;
-  if (tabsOn) { $('#tabs').innerHTML = tabsHtml(); var ct = curTab(); if (U._tabWas && ct !== U._tabWas) U._tabBT = Date.now(); U._tabWas = ct; var be = Date.now() - (U._tabBT || 0); if (be < 520) { var ab = $('#tabs [aria-current="page"] svg'); if (ab) { ab.style.animationDelay = -be + 'ms'; ab.classList.add('tbounce'); } } }
+  if (tabsOn) { $('#tabs').innerHTML = tabsHtml(); tindSync(); }
   document.documentElement.style.setProperty('--tabh', tabsOn ? $('#tabs').offsetHeight + 'px' : '0px');
   tbarSync(); rollSync();
   $('#mini').hidden = true;
@@ -1008,7 +1007,21 @@ function tbarSync() {
   tb.classList.toggle('on', h.getBoundingClientRect().bottom < top + 4);
 }
 document.addEventListener('scroll', function (ev) { if (ev.target && ev.target.id === 'screen') tbarSync(); }, true);
-window.addEventListener('resize', function () { var tb = $('#tabs'); if (tb && !tb.hidden) document.documentElement.style.setProperty('--tabh', tb.offsetHeight + 'px'); });
+window.addEventListener('resize', function () { var tb = $('#tabs'); if (tb && !tb.hidden) { document.documentElement.style.setProperty('--tabh', tb.offsetHeight + 'px'); U._tind = null; tindSync(); } });
+function tindSync() {
+  var tb = $('#tabs'); if (!tb || tb.hidden) return;
+  var cur = tb.querySelector('[aria-current="page"]'), old = tb.querySelector('.tind'); if (old) old.remove();
+  if (!cur) return;
+  var tgt = cur.querySelector('.wc') || cur.querySelector('svg'); if (!tgt) return;
+  var r = tb.getBoundingClientRect(), q = tgt.getBoundingClientRect();
+  var to = { x: q.left - r.left, y: q.top - r.top, w: q.width, h: q.height };
+  if (!to.w) return;
+  var ind = document.createElement('i'); ind.className = 'tind'; ind.setAttribute('aria-hidden', 'true'); tb.insertBefore(ind, tb.firstChild);
+  var from = U._tind || to, put = function (p) { ind.style.width = p.w + 'px'; ind.style.height = p.h + 'px'; ind.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; };
+  ind.style.transition = 'none'; put(from); void ind.offsetWidth; ind.style.transition = '';
+  if (from.x !== to.x || from.y !== to.y || from.w !== to.w) put(to);
+  U._tind = to;
+}
 /* numbers that change roll into place instead of jumping */
 var ROLL = {};
 function roll(k, v, mode) { return '<span class="rlv" data-roll="' + k + '" data-v="' + v + '"' + (mode ? ' data-mode="' + mode + '"' : '') + '>' + (mode === 'count' ? thin(v) : v) + '</span>'; }
