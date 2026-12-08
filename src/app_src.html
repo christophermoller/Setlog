@@ -63,6 +63,10 @@ button:disabled{opacity:.4;cursor:default}
 .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--accent-text)}
 .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);margin:0 4px}
 .brand{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.rise{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}
+.rise>span{display:inline-flex}
+@media (prefers-reduced-motion: no-preference){.rise.go>span{animation:riseUp 1.1s cubic-bezier(.22,1,.36,1) .1s both}}
+@keyframes riseUp{from{transform:translateY(105%)}}
 .card{background:var(--card);border-radius:20px}
 .pad{padding:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;min-height:48px;padding:0 16px;background:var(--card2);color:var(--text);font-weight:700;font-size:15px;text-decoration:none}
@@ -927,6 +931,7 @@ function doRender() {
   $('#screen').innerHTML = '<div class="scr">' + V() + '</div>';
   if (changed && U._lastRoute && (U.nav === 'fwd' || U.nav === 'back')) { var sc = $('#screen .scr'); if (sc) sc.classList.add('in-' + U.nav); }
   U.nav = null;
+  introSync();
   restAnim(oldRest, wasW);
   U._lastRoute = U.route;
   slideSel();
@@ -958,6 +963,13 @@ function doRender() {
   toastSync();
   openSw = null;
   tick(); wake();
+}
+function introSync() {
+  if (U._introDone) return;
+  if (!U._bootT) U._bootT = Date.now();
+  var el = Date.now() - U._bootT, r = $('#screen .rise');
+  if (el > 1300 || !r) { U._introDone = true; return; }
+  r.classList.add('go'); r.firstChild.style.animationDelay = (100 - el) + 'ms';
 }
 var lastRestK = null;
 function restAnim(oldRest, wasW) {
@@ -1135,7 +1147,7 @@ function vOnb2() {
 function vHome() {
   var sp = activeSplit(), wk = pickedWorkout(sp), a = S.active, hero = '';
   var sids = sp ? sp.workouts.map(function (x) { return x.id; }) : [], lw0 = S.workouts.filter(function (x) { return sids.indexOf(x.tplId) >= 0; })[0], lastT = lw0 ? lw0.tplId : null;
-  var head = '<div class="row between g12" style="min-height:44px"><span class="brand row" style="gap:8px">' + logoSvg(24) + 'Setlog</span></div>';
+  var head = '<div class="row between g12" style="min-height:44px"><span class="brand"><span class="rise"><span class="row" style="gap:8px">' + logoSvg(24) + 'Setlog</span></span></span></div>';
   if (a) {
     var nd = 0, nt = 0; a.exercises.forEach(function (e) { nt += e.sets.length; nd += e.sets.filter(function (s) { return s.done; }).length; });
     if (isStale(a)) hero = staleCard(); else hero = '<section class="card pad col g14"><div class="col g6"><span class="eyebrow">In progress</span><h1 class="h1 xl">' + esc(a.name) + '</h1><span class="muted" style="font-size:15px">' + nd + ' of ' + nt + ' sets</span></div><button class="btn primary block" data-a="resumeOv">Resume</button></section>';
