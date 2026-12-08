@@ -288,6 +288,16 @@ svg .hit{cursor:pointer}
 .chart svg{display:block;width:100%;height:auto;max-width:100%}
 .chart text{font-family:Arial,Helvetica,sans-serif;font-size:11px;fill:var(--muted)}
 .chart .val{fill:var(--text);font-weight:700;font-size:12px}
+.chart .c-halo{opacity:0;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: no-preference){
+.chart svg.draw .c-line{stroke-dasharray:var(--len) calc(var(--len) * 2);stroke-dashoffset:calc(var(--len) + 4px);animation:cDraw 1.2s cubic-bezier(.6,0,.3,1) calc(var(--d0,0ms) + 150ms) forwards}
+.chart svg.draw :is(.c-area,.c-dot){opacity:0;animation:cFade .8s cubic-bezier(.22,1,.36,1) calc(var(--d0,0ms) + 700ms) forwards}
+.chart svg.draw :is(.c-last,.c-val){opacity:0;animation:cFade .5s cubic-bezier(.22,1,.36,1) calc(var(--d0,0ms) + 1250ms) forwards}
+.chart svg.draw .c-halo{animation:cHalo 1.1s cubic-bezier(.22,1,.36,1) calc(var(--d0,0ms) + 1250ms) forwards}
+}
+@keyframes cDraw{to{stroke-dashoffset:0px}}
+@keyframes cFade{to{opacity:1}}
+@keyframes cHalo{from{transform:scale(1);opacity:.55}to{transform:scale(3.4);opacity:0}}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .cal .wd{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.08em;padding-bottom:4px}
 .cal .cd>span{font-size:15px;color:var(--text)}
@@ -923,7 +933,7 @@ function doRender() {
   $('#screen').innerHTML = '<div class="scr">' + V() + '</div>';
   if (changed && U._lastRoute && (U.nav === 'fwd' || U.nav === 'back')) { var sc = $('#screen .scr'); if (sc) sc.classList.add('in-' + U.nav); }
   U.nav = null;
-  introSync();
+  introSync(); chartSync();
   restAnim(oldRest, wasW);
   U._lastRoute = U.route;
   slideSel();
@@ -955,6 +965,15 @@ function doRender() {
   toastSync();
   openSw = null;
   tick(); wake();
+}
+function chartSync() {
+  var sv = $('#screen .chart svg'), ln = sv && sv.querySelector('.c-line');
+  if (!ln) { U._chartK = null; return; }
+  var k = U.route + '|' + (U.pTab || '') + '|' + (U.pKey || '');
+  if (k !== U._chartK) { U._chartK = k; U._chartT = Date.now(); }
+  var el = Date.now() - U._chartT; if (el > 1900) return;
+  var len = 0; try { len = Math.ceil(ln.getTotalLength()) + 2; } catch (e) {} if (!len) return;
+  sv.style.setProperty('--len', len + 'px'); sv.style.setProperty('--d0', -el + 'ms'); sv.classList.add('draw');
 }
 function introSync() {
   if (U._introDone) return;
@@ -1675,11 +1694,12 @@ function lineChart(pts, unit, tap) {
   var lp = pts[pts.length - 1];
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Latest ' + fnum(lp.y) + ' ' + unit + '">' +
     tk.map(function (t) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + fnum(t) + '</text>'; }).join('') +
-    '<path d="' + line + ' L' + X(lp.x).toFixed(1) + ' ' + (H - B) + ' L' + X(pts[0].x).toFixed(1) + ' ' + (H - B) + ' Z" fill="var(--accent)" fill-opacity=".12"/>' +
-    '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>' +
-    pts.slice(0, -1).map(function (p) { return '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="3" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>'; }).join('') +
-    '<circle cx="' + X(lp.x).toFixed(1) + '" cy="' + Y(lp.y).toFixed(1) + '" r="5" fill="var(--accent)"/>' +
-    '<text class="val" x="' + Math.min(W - R, X(lp.x)).toFixed(1) + '" y="' + (Y(lp.y) - 10).toFixed(1) + '" text-anchor="end">' + fnum(lp.y) + ' ' + unit + '</text>' +
+    '<path d="' + line + ' L' + X(lp.x).toFixed(1) + ' ' + (H - B) + ' L' + X(pts[0].x).toFixed(1) + ' ' + (H - B) + ' Z" class="c-area" fill="var(--accent)" fill-opacity=".12"/>' +
+    '<path class="c-line" d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>' +
+    pts.slice(0, -1).map(function (p) { return '<circle class="c-dot" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="3" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>'; }).join('') +
+    '<circle class="c-halo" cx="' + X(lp.x).toFixed(1) + '" cy="' + Y(lp.y).toFixed(1) + '" r="5" fill="var(--accent)"/>' +
+    '<circle class="c-last" cx="' + X(lp.x).toFixed(1) + '" cy="' + Y(lp.y).toFixed(1) + '" r="5" fill="var(--accent)"/>' +
+    '<text class="val c-val" x="' + Math.min(W - R, X(lp.x)).toFixed(1) + '" y="' + (Y(lp.y) - 10).toFixed(1) + '" text-anchor="end">' + fnum(lp.y) + ' ' + unit + '</text>' +
     (tap ? pts.map(function (p) { return '<circle class="hit" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="14" fill="transparent" data-a="wEdit" data-t="' + p.x + '" role="button" aria-label="' + fnum(p.y) + ' ' + unit + ' ' + dDM(p.x) + '"/>'; }).join('') : '') +
     '<text x="' + L + '" y="' + (H - 6) + '" text-anchor="start">' + dDM(x0) + '</text>' + (x1 !== x0 ? '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + dDM(x1) + '</text>' : '') + '</svg>';
 }
