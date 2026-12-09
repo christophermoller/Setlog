@@ -1920,9 +1920,11 @@ function swapTo(id, variant) {
   variant = variant || lastVariant(id) || L.v[0];
   var mOld = measureOf(ex.exId, ex.variant), mNew = measureOf(id, variant), sameM = mOld === mNew;
   if (id === ex.exId) {
-    // same exercise, other equipment: keep every set as it is
+    // same exercise, other equipment: open sets take that equipment's last numbers
     ex.variant = variant;
     if (!sameM) ex.sets.forEach(function (x) { if (x.done) return; x.a = mNew === 'added' ? 0 : (isT(mNew) ? defT(mNew) : ''); if (mNew === 'time') x.b = null; else if (mNew === 'cardio') x.b = ''; else if (x.b == null || x.b === '') x.b = 10; });
+    var le = lastEntry(id, variant, a.id), lw = le ? working(le.e.sets) : [];
+    if (lw.length) { var wi = 0; ex.sets.forEach(function (x) { if (x.warm) return; var pv = lw[wi] || lw[lw.length - 1]; wi++; if (x.done || pv.a === '' || pv.a == null) return; x.a = pv.a; }); }
     U.sel = null; U.sheet = null; U.swapQ = ''; saveActive(); render(); return;
   }
   var done = ex.sets.filter(function (s) { return s.done; }), open = ex.sets.filter(function (s) { return !s.done; }), rem = open.length;
