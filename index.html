@@ -970,12 +970,59 @@ function render() {
   rendering = true;
   try { doRender(); } finally { rendering = false; }
 }
+/* expandable cards: a card grows into its page and folds back on Back */
+var XF = null, XB = null, XE = 'cubic-bezier(.45,0,.15,1)', XD = 650;
+function xfReduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function xfCard(el) { return el.closest('.card') || el.closest('.item') || el; }
+document.addEventListener('pointerdown', function (ev) {
+  if (xfReduced() || !ev.target.closest) return;
+  var scr = $('#screen'); if (!scr) return;
+  var t = ev.target.closest('#screen [data-a="startNext"],#screen [data-a="openDetail"]');
+  if (t && !(t.dataset.a === 'startNext' && S.active)) { XF = { r: xfCard(t).getBoundingClientRect(), clone: scr.cloneNode(true), st: scr.scrollTop, back: t.dataset.a === 'startNext' ? '[data-a="startNext"]' : '[data-a="openDetail"][data-id="' + t.dataset.id + '"]' }; return; }
+  XF = null;
+  if (XB && ev.target.closest('#screen [data-a="back"]')) { XB.clone = scr.cloneNode(true); XB.st = scr.scrollTop; }
+}, { capture: true, passive: true });
+function xfInset(r, sr) { return 'inset(' + (r.top - sr.top) + 'px ' + (sr.right - r.right) + 'px ' + (sr.bottom - r.bottom) + 'px ' + (r.left - sr.left) + 'px round 22px)'; }
+function xfLayer(el, sr, z) { el.removeAttribute('id'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;z-index:' + z + ';pointer-events:none;overflow:hidden'; document.body.appendChild(el); }
+function xfRun(nav) {
+  var scr = $('#screen'); if (!scr || !scr.animate) return false;
+  var sr = scr.getBoundingClientRect();
+  if (nav === 'fwd') {
+    var x = XF; XF = null; XB = null; if (!x) return false;
+    XB = { sel: x.back };
+    var cl = x.clone; xfLayer(cl, sr, 0); cl.scrollTop = x.st;
+    scr.style.position = 'relative'; scr.style.zIndex = '1';
+    var a1 = scr.animate([{ clipPath: xfInset(x.r, sr), background: 'var(--card)' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', background: 'transparent' }], { duration: XD, easing: XE });
+    var inner = scr.querySelector('.scr');
+    if (inner) inner.animate([{ opacity: 0, transform: 'translateY(' + Math.round((x.r.top - sr.top) * .4) + 'px)' }, { opacity: 0, offset: .2 }, { opacity: 1, offset: .65 }, { opacity: 1, transform: 'none' }], { duration: XD, easing: XE });
+    cl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: XD * .3, easing: 'ease-in', fill: 'forwards' });
+    var done1 = function () { cl.remove(); scr.style.position = ''; scr.style.zIndex = ''; };
+    a1.onfinish = done1; a1.oncancel = done1;
+    return true;
+  }
+  if (nav === 'back') {
+    var b = XB; XB = null; if (!b || !b.clone) return false;
+    var tgt = $('#screen ' + b.sel); if (!tgt) return false;
+    var r = xfCard(tgt).getBoundingClientRect(), d = XD - 80;
+    if (r.bottom < sr.top || r.top > sr.bottom) return false;
+    var ov = b.clone; xfLayer(ov, sr, 5); ov.style.background = 'var(--bg)'; ov.scrollTop = b.st;
+    var a2 = ov.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)', background: 'var(--bg)' }, { clipPath: xfInset(r, sr), background: 'var(--card)' }], { duration: d, easing: XE, fill: 'forwards' });
+    ov.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: d, easing: 'linear', fill: 'forwards' });
+    var oi = ov.querySelector('.scr'); if (oi) oi.animate([{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 0 }], { duration: d, easing: 'linear', fill: 'forwards' });
+    scr.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d * .5, delay: d * .2, easing: 'ease-out', fill: 'backwards' });
+    var done2 = function () { ov.remove(); };
+    a2.onfinish = done2; a2.oncancel = done2;
+    return true;
+  }
+  return false;
+}
 function doRender() {
   if (typeof pendR !== 'undefined') pendR = false;
   var V = VIEWS[U.route] || vHome;
   var oldRest = $('#screen .rest'), wasW = U._lastRoute === 'workout', changed = U._lastRoute !== U.route;
   $('#screen').innerHTML = '<div class="scr">' + V() + '</div>';
-  if (changed && U._lastRoute && (U.nav === 'fwd' || U.nav === 'back')) { var sc = $('#screen .scr'); if (sc) sc.classList.add('in-' + U.nav); }
+  if (changed && U.nav !== 'fwd' && U.nav !== 'back') XB = null;
+  if (changed && U._lastRoute && (U.nav === 'fwd' || U.nav === 'back')) { if (!xfRun(U.nav)) { var sc = $('#screen .scr'); if (sc) sc.classList.add('in-' + U.nav); } }
   U.nav = null;
   introSync(); chartSync(); sumSync(); breathSync();
   restAnim(oldRest, wasW);
