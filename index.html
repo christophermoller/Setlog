@@ -503,7 +503,7 @@ b,strong,.b{font-weight:600}
  background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,transparent),color-mix(in srgb,#fff 4%,transparent) 55%,color-mix(in srgb,#fff 7%,transparent));
  -webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.08);backdrop-filter:blur(14px) saturate(1.9) brightness(1.08);
  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset -1px -1px 0 -.5px rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -10px 20px -12px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.2)}
-:root[data-glass] #tabs .tind{border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:inset 1px 1px 0 -.5px rgba(255,255,255,.7),inset -1px -1px 0 -.5px rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.18)}
+:root[data-glass] #tabs .tind{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:inset 1px 1px 0 -.5px rgba(255,255,255,.7),inset -1px -1px 0 -.5px rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.18)}
 :root[data-glass] #tabs .wbtn.live .wc{box-shadow:inset 0 1px 0 var(--g-spec),inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent)}
 :root[data-glass] .seg button.on,:root[data-glass] .chip.on{color:var(--text)!important}
 :root[data-glass] .chips.slid .chip.on,:root[data-glass] .seg.slid button.on{background:transparent!important;box-shadow:none}
@@ -1148,12 +1148,12 @@ function tindSync() {
   var tb = $('#tabs'); if (!tb || tb.hidden) return;
   var cur = tb.querySelector('[aria-current="page"]'), old = tb.querySelector('.tind'); if (old) old.remove();
   if (!cur) return;
-  var tgt = cur.querySelector('.wc') || cur.querySelector('svg'); if (!tgt) return;
+  var tgt = cur;
   var r = tb.getBoundingClientRect(), q = tgt.getBoundingClientRect();
   var to = { x: q.left - r.left, y: q.top - r.top, w: q.width, h: q.height };
   if (!to.w) return;
   var ind = document.createElement('i'); ind.className = 'tind'; ind.setAttribute('aria-hidden', 'true'); tb.insertBefore(ind, tb.firstChild);
-  var from = U._tind || to, put = function (p) { ind.style.width = p.w + 'px'; ind.style.height = p.h + 'px'; ind.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; };
+  var from = U._tind || to, put = function (p) { ind.style.width = p.w + 'px'; ind.style.height = p.h + 'px'; ind.style.borderRadius = (p.h / 2) + 'px'; ind.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; };
   ind.style.transition = 'none'; put(from); void ind.offsetWidth; ind.style.transition = '';
   if (from.x !== to.x || from.y !== to.y || from.w !== to.w) put(to);
   U._tind = to;
