@@ -308,6 +308,8 @@ svg .hit{cursor:pointer}
 .datebox span{font-size:11px;font-weight:700;color:var(--muted)}
 .datebox b{font-size:20px;font-variant-numeric:tabular-nums}
 .hbars{display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion: no-preference){.hbars.grow .tr i{animation:barGrow 1.1s cubic-bezier(.22,1,.36,1) var(--d0,0ms) backwards}}
+@keyframes barGrow{from{width:0}}
 .hb{display:grid;grid-template-columns:86px 1fr 28px;gap:10px;align-items:center;font-size:15px}
 .hb .tr{height:14px;border-radius:4px;background:var(--card);overflow:hidden}
 .hb .tr i{display:block;height:100%;border-radius:4px;background:var(--accent)}
@@ -1050,23 +1052,22 @@ function sumSync() {
   var el = Date.now() - U._sumT, sc = $('#screen .scr'); if (el > 1500 || !sc) return;
   sc.style.setProperty('--d0', -el + 'ms'); sc.classList.add('enter');
 }
-function cntSpan(v) { return '<span data-cnt="' + v + '">' + fnum(v) + '</span>'; }
+function cntSpan(v, fmt) { return '<span data-cnt="' + v + '"' + (fmt ? ' data-fmt="' + fmt + '"' : '') + '>' + (fmt === 'thin' ? thin(v) : fnum(v)) + '</span>'; }
+function cntNums(str) { return str.replace(/\d+(?:\.\d+)?/g, function (m) { return cntSpan(+m); }); }
+var CNT_D = 1100;
+function cntFmt(el, e) {
+  var v = +el.dataset.cnt, thinF = el.dataset.fmt === 'thin', dec = thinF ? 0 : (String(v).split('.')[1] || '').length;
+  if (e >= 1) return thinF ? thin(v) : fnum(v);
+  var x = v * e; return thinF ? thin(x) : x.toFixed(dec);
+}
 function cntSync() {
   var els = document.querySelectorAll('#screen [data-cnt]');
   if (!els.length) { U._cntK = null; return; }
-  var k = U.route + '|' + (U.pTab || '');
-  if (k === U._cntK) return;
-  U._cntK = k;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var t0 = performance.now(), D = 1100;
-  (function step(t) {
-    var p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 4);
-    Array.prototype.forEach.call(document.querySelectorAll('#screen [data-cnt]'), function (el) {
-      var v = +el.dataset.cnt, dec = (String(v).split('.')[1] || '').length;
-      el.textContent = p < 1 ? (v * e).toFixed(dec) : fnum(v);
-    });
-    if (p < 1 && U._cntK === k) requestAnimationFrame(step);
-  })(t0);
+  var k = U.route + '|' + (U.pTab || '') + '|' + (U.pKey || '') + '|' + (U.detailId || '');
+  if (U.route === 'home') { if (U._cntHome) { U._cntK = k; return; } U._cntHome = true; }
+  if (k !== U._cntK) { U._cntK = k; U._cntT = performance.now(); if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { var kk = k; requestAnimationFrame(function step(t) { var p = Math.min(1, (t - U._cntT) / CNT_D), e = 1 - Math.pow(1 - p, 4); if (U._cntK !== kk) return; Array.prototype.forEach.call(document.querySelectorAll('#screen [data-cnt]'), function (el) { el.textContent = cntFmt(el, e); }); if (p < 1) requestAnimationFrame(step); }); } else U._cntT = -1e9; }
+  var el = performance.now() - U._cntT;
+  if (el < CNT_D) { var e = 1 - Math.pow(1 - el / CNT_D, 4); Array.prototype.forEach.call(els, function (x) { x.textContent = cntFmt(x, e); }); var hb = $('#screen .hbars'); if (hb) { hb.style.setProperty('--d0', -el + 'ms'); hb.classList.add('grow'); } }
 }
 function chartSync() {
   var sv = $('#screen .chart svg'), ln = sv && sv.querySelector('.c-line');
@@ -1154,9 +1155,9 @@ function rollSync() {
     if (prev == null && count) prev = 0;
     if (prev == null || prev === v || red) return;
     if (count) {
-      var t0 = performance.now(), D = 700;
+      var t0 = performance.now(), D = CNT_D;
       el.textContent = thin(prev);
-      (function step(t) { var p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); el.textContent = thin(prev + (v - prev) * e); if (p < 1 && el.isConnected) requestAnimationFrame(step); })(t0);
+      (function step(t) { var p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 4); el.textContent = thin(prev + (v - prev) * e); if (p < 1 && el.isConnected) requestAnimationFrame(step); })(t0);
     } else {
       el.innerHTML = '<span class="rl ' + (v > prev ? 'up' : 'dn') + '"><span class="rlo">' + prev + '</span><span class="rln">' + v + '</span></span>';
       setTimeout(function () { if (el.isConnected) el.textContent = v; }, 480);
@@ -1291,8 +1292,8 @@ function vHome() {
   var ws = weekStart(Date.now()), dots = weekDots();
   var st = streak(), last = S.workouts[0];
   var week = '<section class="card col g12" style="padding:16px 20px;border-radius:20px" aria-label="This week">' +
-    '<div class="row between g12"><span class="col g2"><b style="font-size:15px">This week</b>' + (st ? '<span class="small muted"><b style="color:var(--accent-text)">' + roll('streak', st) + '</b> week streak</span>' : '') + '</span>' +
-    '<span class="row g12"><span class="dots" aria-hidden="true">' + dots + '</span><button data-a="tab" data-t="settings" aria-label="Weekly goal: ' + weekCount(ws) + ' of ' + S.settings.goal + '. Change goal" class="tnum" style="border:0;background:none;color:var(--muted);font-size:15px;padding:6px 0"><b style="color:var(--text)">' + roll('week', weekCount(ws)) + '</b>/' + S.settings.goal + '</button></span></div>' +
+    '<div class="row between g12"><span class="col g2"><b style="font-size:15px">This week</b>' + (st ? '<span class="small muted"><b style="color:var(--accent-text)">' + roll('streak', st).replace('<span ', '<span data-cnt="' + st + '" ') + '</b> week streak</span>' : '') + '</span>' +
+    '<span class="row g12"><span class="dots" aria-hidden="true">' + dots + '</span><button data-a="tab" data-t="settings" aria-label="Weekly goal: ' + weekCount(ws) + ' of ' + S.settings.goal + '. Change goal" class="tnum" style="border:0;background:none;color:var(--muted);font-size:15px;padding:6px 0"><b style="color:var(--text)">' + roll('week', weekCount(ws)).replace('<span ', '<span data-cnt="' + weekCount(ws) + '" ') + '</b>/' + S.settings.goal + '</button></span></div>' +
     (last ? '<button data-a="openDetail" data-id="' + last.id + '" class="row between divtop small muted" style="border:0;background:none;width:100%;padding-left:0;padding-right:0;padding-bottom:0;color:var(--muted)"><span class="row" style="gap:8px"><span style="display:inline-flex" aria-label="Last trained">' + ic('history', 15, 2.2) + '</span><b style="color:var(--text)">' + esc(last.name) + '</b><span class="sep" style="margin:0"></span><span>' + dWDM(last.start) + '</span></span>' + ic('chev', 16) + '</button>' : '') +
     '</section>';
   var lc = S.workouts.filter(function (w) { return w.kind === 'cardio'; })[0];
@@ -1702,7 +1703,7 @@ function vDetail() {
   }).join('');
   return '<div class="row between"><button class="backlink" data-a="back">' + ic('back', 22) + 'Back</button><button class="iconbtn sq" data-a="delAsk" aria-label="Delete workout">' + ic('trash', 18) + '</button></div>' +
     '<div class="col g6"><h1 class="h1">' + esc(w.name) + '</h1><span class="small muted">' + dWDM(w.start) + SEP + Math.round((w.end - w.start) / 60000) + ' min</span></div>' +
-    '<section class="tiles two"><div class="tile"><span class="small muted">Working sets</span><b>' + wSets(w) + '</b></div><div class="tile"><span class="small muted">Volume</span><b>' + thin(wVol(w)) + '<span class="unit">kg</span></b></div></section>' +
+    '<section class="tiles two"><div class="tile"><span class="small muted">Working sets</span><b>' + cntSpan(wSets(w)) + '</b></div><div class="tile"><span class="small muted">Volume</span><b>' + cntSpan(Math.round(wVol(w)), 'thin') + '<span class="unit">kg</span></b></div></section>' +
     notesHtml(w) +
     '<section class="col dexs">' + ex + '</section>';
 }
@@ -1855,7 +1856,7 @@ function vProgress() {
   var hl = highlights();
   return head + '<button class="item" style="min-height:56px" data-a="pkOpen"><span class="col g2 f1"><span class="small muted">Exercise</span><b style="font-size:17px">' + esc(keyLabel(U.pKey)) + '</b></span><span class="chev">' + ic('down', 18, 2.2) + '</span></button>' +
     '<div class="col g4"><span class="small muted">Est. 1RM</span><div class="chart">' + (pts.length >= 2 ? lineChart(pts, 'kg') : '<p class="muted small">Log it twice to see a curve.</p>') + '</div>' +
-    (bestS ? '<div class="row between small" style="padding:2px 2px 0"><span class="muted">Best set</span><span class="tnum"><b>' + esc(fmtSet(bestS.s, 'kg')) + '</b><span class="muted">' + SEP + dDM(bestS.t) + '</span></span></div>' : '') + '</div>' +
+    (bestS ? '<div class="row between small" style="padding:2px 2px 0"><span class="muted">Best set</span><span class="tnum"><b>' + cntNums(esc(fmtSet(bestS.s, 'kg'))) + '</b><span class="muted">' + SEP + dDM(bestS.t) + '</span></span></div>' : '') + '</div>' +
     (hl ? '<section class="col g8"><h2 class="h2" style="font-size:18px">Highlights</h2>' + hl + '</section>' : '');
 }
 function histRow(w) {
@@ -1879,14 +1880,14 @@ function vAttendance() {
   var list = so ? '' : S.workouts.filter(function (w) { return w.start >= m0 && w.start < m1; }).map(histRow).join('');
   return '<div class="histtop"><div class="calfold' + (so ? ' shut' : '') + '"' + (so ? ' aria-hidden="true" inert' : '') + '><div class="row between"><button class="iconbtn" data-a="cal" data-d="-1" aria-label="Previous month">' + ic('back') + '</button><b>' + MOL[mo] + ' ' + y + '</b><button class="iconbtn" data-a="cal" data-d="1" aria-label="Next month"' + ((U.calOff || 0) >= 0 ? ' disabled' : '') + '>' + ic('chev') + '</button></div>' +
     '<div class="cal">' + cells + '</div></div>' +
-    '<div class="row between small muted" style="min-height:36px">' + (so ? '<b style="font-size:17px;color:var(--text)">Starred</b>' : '<span class="row" style="gap:14px"><span><b style="color:var(--text)">' + cnt + '</b> training days</span><span><b style="color:var(--text)">' + streak() + '</b> week streak</span></span>') + starBtn + '</div></div>' +
+    '<div class="row between small muted" style="min-height:36px">' + (so ? '<b style="font-size:17px;color:var(--text)">Starred</b>' : '<span class="row" style="gap:14px"><span><b style="color:var(--text)">' + cntSpan(cnt) + '</b> training days</span><span><b style="color:var(--text)">' + cntSpan(streak()) + '</b> week streak</span></span>') + starBtn + '</div></div>' +
     (so ? '<div class="col g6 hlist">' + (sl || '<p class="muted" style="margin:0">No starred workouts yet</p>') + '</div>' : (list ? '<div class="col g6 hlist">' + list + '</div>' : '<div class="hlist"></div>'));
 }
 function vMuscles() {
   var since = Date.now() - 7 * 864e5, cnt = {};
   S.workouts.forEach(function (w) { if (w.start < since) return; w.exercises.forEach(function (e) { var g = LIBM[e.exId] && LIBM[e.exId].g; if (g) cnt[g] = (cnt[g] || 0) + working(e.sets).length; }); });
   var tr = S.settings.tracked, mx = 1; tr.forEach(function (g) { mx = Math.max(mx, cnt[g] || 0); });
-  var rows = tr.slice().sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0); }).map(function (g) { var v = cnt[g] || 0; return '<div class="hb"' + (v ? '' : ' style="color:var(--muted)"') + '><span>' + g + '</span><span class="tr"><i style="width:' + (100 * v / mx).toFixed(1) + '%"></i></span><b>' + v + '</b></div>'; }).join('');
+  var rows = tr.slice().sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0); }).map(function (g) { var v = cnt[g] || 0; return '<div class="hb"' + (v ? '' : ' style="color:var(--muted)"') + '><span>' + g + '</span><span class="tr"><i style="width:' + (100 * v / mx).toFixed(1) + '%"></i></span><b>' + cntSpan(v) + '</b></div>'; }).join('');
   var not = MGROUPS.filter(function (g) { return tr.indexOf(g) < 0; });
   return '<h2 class="h2" style="font-size:18px">Last 7 days</h2><div class="hbars">' + rows + '</div>' +
     '<button class="row between" data-a="tab" data-t="settings" style="border:0;background:none;color:var(--muted);font-size:14px;min-height:44px;padding:0"><span>' + (not.length ? 'Not tracked: ' + not.join(', ') : 'All groups tracked') + '</span><span class="b" style="color:var(--text)">Change</span></button>';
