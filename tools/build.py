@@ -27,9 +27,31 @@ head = """<!doctype html>
 <meta name="setlog-version" content="%%VER%%">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone),(display-mode: fullscreen){html:root,html:root body{height:100vh}html body #app{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;box-sizing:border-box;padding-top:env(safe-area-inset-top)}}</style>
+<style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone),(display-mode: fullscreen){html:root,html:root body{height:100vh}
+/* iOS 26 starts home screen apps one status bar short and clips position:fixed at that edge. So nothing here is fixed: the app lies in the page, 100vh tall. --gap is what iOS still withholds, it keeps the controls above the short edge */
+html body{position:relative}
+html body #app{position:relative;height:100vh;box-sizing:border-box;padding-top:env(safe-area-inset-top)}
+html body #sheet{position:absolute;inset:0 0 var(--gap,0px) 0}
+html body #sheet .shbg{bottom:calc(-1 * var(--gap,0px))}
+html body #ctx{position:absolute;inset:0}
+html body #toast{position:absolute!important}
+html:root[data-glass] body #tabs{bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 14px)) + var(--gap,0px));touch-action:none}
+html body #screen{overscroll-behavior:contain}
+html body #screen>.scr{min-height:calc(100% + 1px)}}</style>
 """
 tail = """
+<script>(function () {
+  var mq = window.matchMedia('(display-mode: standalone),(display-mode: fullscreen)'), de = document.documentElement, last = 0;
+  function typing() { var a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+  function gap() {
+    if (!mq.matches || typing()) return;
+    var g = Math.round(document.body.offsetHeight - window.innerHeight); g = g > 0 && g <= 100 && window.innerHeight > window.innerWidth ? g : 0;
+    if (g === last) return; last = g; de.style.setProperty('--gap', g + 'px'); window.dispatchEvent(new Event('resize'));
+  }
+  gap(); window.addEventListener('resize', gap); window.addEventListener('pageshow', gap); [300, 800, 1600].forEach(function (t) { setTimeout(gap, t); });
+  window.addEventListener('scroll', function () { if (mq.matches && !typing() && window.scrollY) window.scrollTo(0, 0); }, { passive: true });
+  document.addEventListener('focusout', function () { setTimeout(function () { if (mq.matches && !typing()) { window.scrollTo(0, 0); gap(); } }, 80); });
+})();</script>
 <script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') r.update().catch(function () {}); }); }).catch(function () {}); });</script>
 """
 ver = hashlib.sha1((head + app + tail + open(__file__).read()).encode()).hexdigest()[:10]  # any change to app, shell or this file is a new version

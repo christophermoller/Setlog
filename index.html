@@ -8,10 +8,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Setlog">
 <meta name="theme-color" content="#1B1B1D">
-<meta name="setlog-version" content="a5c2a499ce">
+<meta name="setlog-version" content="1519ada176">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone),(display-mode: fullscreen){html:root,html:root body{height:100vh}html body #app{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;box-sizing:border-box;padding-top:env(safe-area-inset-top)}}</style>
+<style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone),(display-mode: fullscreen){html:root,html:root body{height:100vh}
+/* iOS 26 starts home screen apps one status bar short and clips position:fixed at that edge. So nothing here is fixed: the app lies in the page, 100vh tall. --gap is what iOS still withholds, it keeps the controls above the short edge */
+html body{position:relative}
+html body #app{position:relative;height:100vh;box-sizing:border-box;padding-top:env(safe-area-inset-top)}
+html body #sheet{position:absolute;inset:0 0 var(--gap,0px) 0}
+html body #sheet .shbg{bottom:calc(-1 * var(--gap,0px))}
+html body #ctx{position:absolute;inset:0}
+html body #toast{position:absolute!important}
+html:root[data-glass] body #tabs{bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 14px)) + var(--gap,0px));touch-action:none}
+html body #screen{overscroll-behavior:contain}
+html body #screen>.scr{min-height:calc(100% + 1px)}}</style>
 <title>Setlog</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231B1B1D'/%3E%3Cpath d='M32 14.5c-1.6-2-4.4-3.3-8-3.3-4.9 0-8.2 2.6-8.2 6.4 0 8.4 16.6 4.6 16.6 13 0 3.9-3.5 6.4-8.6 6.4-3.8 0-6.9-1.4-8.6-3.7' stroke='%23EDEDED' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32.6' cy='14.6' r='2.6' fill='%239DE5E1'/%3E%3C/svg%3E">
 
@@ -1004,7 +1014,7 @@ document.addEventListener('pointerdown', function (ev) {
   if (XB && ev.target.closest('#screen [data-a="back"]')) { XB.clone = scr.cloneNode(true); XB.st = scr.scrollTop; }
 }, { capture: true, passive: true });
 function xfInset(r, sr) { return 'inset(' + (r.top - sr.top) + 'px ' + (sr.right - r.right) + 'px ' + (sr.bottom - r.bottom) + 'px ' + (r.left - sr.left) + 'px round 22px)'; }
-function xfLayer(el, sr, z) { el.removeAttribute('id'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;z-index:' + z + ';pointer-events:none;overflow:hidden'; document.body.appendChild(el); }
+function xfLayer(el, sr, z) { el.removeAttribute('id'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:absolute;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;z-index:' + z + ';pointer-events:none;overflow:hidden'; document.body.appendChild(el); }
 function xfRun(nav) {
   var scr = $('#screen'); if (!scr || !scr.animate) return false;
   var sr = scr.getBoundingClientRect();
@@ -1223,9 +1233,9 @@ function toastSync() {
   var tst = $('#toast'); if (!tst) return;
   if (U.saveFail && !U.undo) U.undo = { k: 'savefail', label: 'Not saved', btn: 'Export', sf: true, fn: function () { H.export(); } };
   var tb = $('#tabs'), sheetOn = !!(U.sheet && SHEETS[U.sheet]);
-  var bt = sheetOn || !tb || tb.hidden ? 16 : tabsSpace() + 10;
+  var bt = sheetOn || !tb || tb.hidden ? 16 + (parseFloat(document.documentElement.style.getPropertyValue('--gap')) || 0) : tabsSpace() + 10;
   if (!sheetOn) Array.prototype.forEach.call(document.querySelectorAll('#screen .stickybar:not([hidden]), #screen .mt-auto'), function (el) {
-    var r = el.getBoundingClientRect(), H0 = window.innerHeight;
+    var r = el.getBoundingClientRect(), H0 = $('#app').getBoundingClientRect().bottom;
     if (r.height && r.top < H0 && r.bottom > H0 - bt - 64) bt = Math.max(bt, H0 - r.top + 4);
   });
   tst.style.bottom = bt + 'px';
@@ -2870,4 +2880,16 @@ lsLoad(); afterLoad(); render(); initDb(); askPersist();
 })();
 </script>
 
+<script>(function () {
+  var mq = window.matchMedia('(display-mode: standalone),(display-mode: fullscreen)'), de = document.documentElement, last = 0;
+  function typing() { var a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }
+  function gap() {
+    if (!mq.matches || typing()) return;
+    var g = Math.round(document.body.offsetHeight - window.innerHeight); g = g > 0 && g <= 100 && window.innerHeight > window.innerWidth ? g : 0;
+    if (g === last) return; last = g; de.style.setProperty('--gap', g + 'px'); window.dispatchEvent(new Event('resize'));
+  }
+  gap(); window.addEventListener('resize', gap); window.addEventListener('pageshow', gap); [300, 800, 1600].forEach(function (t) { setTimeout(gap, t); });
+  window.addEventListener('scroll', function () { if (mq.matches && !typing() && window.scrollY) window.scrollTo(0, 0); }, { passive: true });
+  document.addEventListener('focusout', function () { setTimeout(function () { if (mq.matches && !typing()) { window.scrollTo(0, 0); gap(); } }, 80); });
+})();</script>
 <script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') r.update().catch(function () {}); }); }).catch(function () {}); });</script>

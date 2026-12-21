@@ -990,7 +990,7 @@ document.addEventListener('pointerdown', function (ev) {
   if (XB && ev.target.closest('#screen [data-a="back"]')) { XB.clone = scr.cloneNode(true); XB.st = scr.scrollTop; }
 }, { capture: true, passive: true });
 function xfInset(r, sr) { return 'inset(' + (r.top - sr.top) + 'px ' + (sr.right - r.right) + 'px ' + (sr.bottom - r.bottom) + 'px ' + (r.left - sr.left) + 'px round 22px)'; }
-function xfLayer(el, sr, z) { el.removeAttribute('id'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:fixed;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;z-index:' + z + ';pointer-events:none;overflow:hidden'; document.body.appendChild(el); }
+function xfLayer(el, sr, z) { el.removeAttribute('id'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:absolute;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width + 'px;height:' + sr.height + 'px;z-index:' + z + ';pointer-events:none;overflow:hidden'; document.body.appendChild(el); }
 function xfRun(nav) {
   var scr = $('#screen'); if (!scr || !scr.animate) return false;
   var sr = scr.getBoundingClientRect();
@@ -1209,9 +1209,9 @@ function toastSync() {
   var tst = $('#toast'); if (!tst) return;
   if (U.saveFail && !U.undo) U.undo = { k: 'savefail', label: 'Not saved', btn: 'Export', sf: true, fn: function () { H.export(); } };
   var tb = $('#tabs'), sheetOn = !!(U.sheet && SHEETS[U.sheet]);
-  var bt = sheetOn || !tb || tb.hidden ? 16 : tabsSpace() + 10;
+  var bt = sheetOn || !tb || tb.hidden ? 16 + (parseFloat(document.documentElement.style.getPropertyValue('--gap')) || 0) : tabsSpace() + 10;
   if (!sheetOn) Array.prototype.forEach.call(document.querySelectorAll('#screen .stickybar:not([hidden]), #screen .mt-auto'), function (el) {
-    var r = el.getBoundingClientRect(), H0 = window.innerHeight;
+    var r = el.getBoundingClientRect(), H0 = $('#app').getBoundingClientRect().bottom;
     if (r.height && r.top < H0 && r.bottom > H0 - bt - 64) bt = Math.max(bt, H0 - r.top + 4);
   });
   tst.style.bottom = bt + 'px';
