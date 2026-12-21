@@ -1,8 +1,22 @@
-// Setlog 8c25f72614: network first so updates arrive, cache when offline
-var C = 'setlog-8c25f72614', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
-self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(C).then(function (c) { return c.addAll(FILES); })); });
+// Setlog a5c2a499ce: opens from the phone at once. A new version downloads in the background and shows on the next launch
+var V = 'a5c2a499ce', C = 'setlog-' + V, FILES = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  e.waitUntil(fetch('index.html?v=' + V, { cache: 'reload' }).then(function (r) {
+    if (!r.ok) throw new Error('index');
+    return r.text();
+  }).then(function (t) {
+    if (t.indexOf('content="' + V + '"') < 0) throw new Error('old index'); // Pages has not caught up yet: keep the old version and retry later
+    return caches.open(C).then(function (c) {
+      return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })).then(function () {
+        return c.put('index.html', new Response(t, { headers: { 'content-type': 'text/html; charset=utf-8' } }));
+      });
+    });
+  }));
+});
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(function (r) { var cp = r.clone(); caches.open(C).then(function (c) { c.put(e.request, cp); }); return r; }).catch(function () { return caches.match(e.request).then(function (m) { return m || caches.match('index.html'); }); }));
+  var key = e.request.mode === 'navigate' ? 'index.html' : e.request;
+  e.respondWith(caches.open(C).then(function (c) { return c.match(key, { ignoreSearch: true }); }).then(function (m) { return m || fetch(e.request); }));
 });

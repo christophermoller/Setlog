@@ -7,3 +7,5 @@ Chris's workout tracker. Vanilla JS single-file app.
 - The PWA stores data only in the phone's localStorage (`saetlog.v2`). Never change that key or the data shape without a migration.
 - UI text: English, minimal, fitness lingo, no commas or "·" or "~" as separators. Chris writes in Danish.
 - Commit and push to `main` after building; Pages deploys automatically.
+- The service worker opens the app from cache at once; a new version downloads in the background and shows on the next launch. `tools/build.py` stamps the version in `index.html` and `sw.js`.
+- Never commit a user's exported data (`setlog-*.json`); the repo is public.

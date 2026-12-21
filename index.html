@@ -8,9 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Setlog">
 <meta name="theme-color" content="#1B1B1D">
+<meta name="setlog-version" content="a5c2a499ce">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone){html body #app{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;box-sizing:border-box;padding-top:env(safe-area-inset-top)}}</style>
+<style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone),(display-mode: fullscreen){html:root,html:root body{height:100vh}html body #app{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;box-sizing:border-box;padding-top:env(safe-area-inset-top)}}</style>
 <title>Setlog</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231B1B1D'/%3E%3Cpath d='M32 14.5c-1.6-2-4.4-3.3-8-3.3-4.9 0-8.2 2.6-8.2 6.4 0 8.4 16.6 4.6 16.6 13 0 3.9-3.5 6.4-8.6 6.4-3.8 0-6.9-1.4-8.6-3.7' stroke='%23EDEDED' stroke-width='3.6' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32.6' cy='14.6' r='2.6' fill='%239DE5E1'/%3E%3C/svg%3E">
 
@@ -53,6 +54,7 @@ html,body{height:100%}
 @keyframes auX{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
 @keyframes auY{from{transform:translateY(var(--y0))}to{transform:translateY(var(--y1))}}
 @keyframes auB{from{transform:scale(.88);opacity:calc(var(--o)*.6)}to{transform:scale(1.14);opacity:calc(var(--o)*1.3)}}
+#aura.still i,#aura.still b,#aura.still u{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){#aura i,#aura b,#aura u{animation:none}}
 #app.glass .card{background:color-mix(in srgb,var(--card) 80%,transparent)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.35;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -724,15 +726,21 @@ var S = { settings: clone(DEF), splits: [], workouts: [], weights: [], active: n
 var U = { route: 'home', stack: [], sheet: null };
 var db = null, dl = null;
 
-function lsSave() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+function lsSave() {
+  try { localStorage.setItem(LS, JSON.stringify(S)); if (U.saveFail) { U.saveFail = false; if (U.undo && U.undo.sf) U.undo = null; } }
+  catch (e) { if (window.claude) return; var was = U.saveFail; U.saveFail = true; if (!was) setTimeout(toastSync, 0); }
+}
+function askPersist() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function (y) { if (!y) return navigator.storage.persist(); }).catch(function () {}); } catch (e) {} }
 function lsLoad() {
+  var raw = null;
   try {
-    var r = JSON.parse(localStorage.getItem(LS) || 'null');
+    raw = localStorage.getItem(LS);
+    var r = JSON.parse(raw || 'null');
     if (r && r.settings && r.settings.v === 2) {
       S.settings = Object.assign(clone(DEF), r.settings);
       S.splits = r.splits || []; S.workouts = r.workouts || []; S.weights = r.weights || []; S.active = r.active || null; S.custom = r.custom || [];
     }
-  } catch (e) {}
+  } catch (e) { if (raw) try { localStorage.setItem(LS + '.broken', raw); } catch (e2) {} }
 }
 var qs = {}, PK = 'saetlog.pending', pend = {}; if (!window.claude) { try { localStorage.removeItem('saetlog.pending'); } catch (e) {} }
 try { pend = JSON.parse(localStorage.getItem(PK) || '{}') || {}; } catch (e) { pend = {}; }
@@ -1043,7 +1051,7 @@ function doRender() {
   slideSel();
   if (U.calDir) { var cd = U.calDir; U.calDir = 0; var c0 = $('#screen .cal'); if (c0) { var els = [c0.previousElementSibling && c0.previousElementSibling.querySelector('b'), c0].concat(Array.prototype.slice.call(c0.parentNode.querySelectorAll('.cal ~ *'))); els.forEach(function (el) { if (el) el.classList.add(cd < 0 ? 'mo-prev' : 'mo-next'); }); } }
   Array.prototype.forEach.call(document.querySelectorAll('#screen .chips'), function (c) { c.classList.toggle('ovf', c.scrollWidth > c.clientWidth + 2); });
-  var auraOn = true; $('#aura').classList.toggle('on', auraOn); $('#app').classList.toggle('glass', auraOn);
+  var auraOn = true; $('#aura').classList.toggle('on', auraOn); $('#aura').classList.toggle('still', !!S.active); $('#app').classList.toggle('glass', auraOn);
   var tabsOn = !NOTABS[U.route];
   $('#tabs').hidden = !tabsOn;
   if (tabsOn) { $('#tabs').innerHTML = tabsHtml(); tindSync();
@@ -1071,6 +1079,17 @@ function doRender() {
   toastSync();
   openSw = null;
   tick(); wake();
+  if (U.route === 'workout' && U.justSet && U.justSet.t !== U._nsT && Date.now() - U.justSet.t < 400) { U._nsT = U.justSet.t; clearTimeout(U._nsTo); U._nsTo = setTimeout(nextSetView, 380); }
+}
+/* after a finished set: glide the next set clear of the tab bar */
+function nextSetView() {
+  var sc = $('#screen'), tb = $('#tabs'), row = $('#screen .srow.cur'); if (!sc || !row || U.route !== 'workout' || U.sheet) return;
+  var lim = (tb && !tb.hidden ? tb.getBoundingClientRect().top : sc.getBoundingClientRect().bottom) - 16;
+  var dy = row.getBoundingClientRect().bottom - lim; if (dy <= 0) return;
+  var from = sc.scrollTop, to = Math.min(from + dy, sc.scrollHeight - sc.clientHeight), t0 = performance.now(), D = 520, stop = false;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { sc.scrollTop = to; return; }
+  sc.addEventListener('pointerdown', function () { stop = true; }, { once: true, passive: true });
+  requestAnimationFrame(function step(t) { if (stop) return; var p = Math.max(0, Math.min(1, (t - t0) / D)), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; sc.scrollTop = from + (to - from) * e; if (p < 1) requestAnimationFrame(step); });
 }
 function breathSync() {
   var j = U.justSet; if (!j || j.t === U._brT || Date.now() - j.t > 400) return;
@@ -1197,12 +1216,14 @@ function rollSync() {
     }
   });
 }
-function toastHtml() { return U.undo ? '<div class="toast" role="status"><span class="f1">' + esc(U.undo.label) + '</span>' + (U.undo.fn ? '<button data-a="undo">Undo</button>' : '') + '</div>' : ''; }
+function toastHtml() { return U.undo ? '<div class="toast" role="status"><span class="f1">' + esc(U.undo.label) + '</span>' + (U.undo.fn ? '<button data-a="undo">' + (U.undo.btn || 'Undo') + '</button>' : '') + '</div>' : ''; }
+function exported() { S.settings.lastExport = Date.now(); saveSettings(); render(); }
 function setUndo(label, fn) { U.undo = { k: uid(), label: label, fn: fn }; }
 function toastSync() {
   var tst = $('#toast'); if (!tst) return;
+  if (U.saveFail && !U.undo) U.undo = { k: 'savefail', label: 'Not saved', btn: 'Export', sf: true, fn: function () { H.export(); } };
   var tb = $('#tabs'), sheetOn = !!(U.sheet && SHEETS[U.sheet]);
-  var bt = sheetOn || !tb || tb.hidden ? 16 : tb.offsetHeight + 10;
+  var bt = sheetOn || !tb || tb.hidden ? 16 : tabsSpace() + 10;
   if (!sheetOn) Array.prototype.forEach.call(document.querySelectorAll('#screen .stickybar:not([hidden]), #screen .mt-auto'), function (el) {
     var r = el.getBoundingClientRect(), H0 = window.innerHeight;
     if (r.height && r.top < H0 && r.bottom > H0 - bt - 64) bt = Math.max(bt, H0 - r.top + 4);
@@ -1961,7 +1982,7 @@ function vSettings() {
     (S.custom.some(function (c) { return !c.hidden && !c.override && false; }) ? '<section class="col g6"><h2 class="label">My exercises</h2><div class="col g6">' + S.custom.filter(function (c) { return !c.hidden; }).map(function (c) {
       return swipeRow('<div class="item" style="min-height:56px"><span class="col g2 f1"><b>' + esc(c.n) + '</b><span class="small muted">' + esc(c.g) + SEP + c.v.map(esc).join(SEP) + '</span></span></div>', swAct('cxDel', 'data-x="' + c.id + '"', 'trash', 'Delete', 'del'));
     }).join('') + '</div></section>' : '') +
-    '<section class="col g6"><h2 class="label">Data</h2><div class="col g6"><button class="item" style="min-height:52px" data-a="export"><span class="f1">Export data</span><span class="small muted">JSON</span><span class="chev">' + ic('chev', 16) + '</span></button>' +
+    '<section class="col g6"><h2 class="label">Data</h2><div class="col g6"><button class="item" style="min-height:52px" data-a="export"><span class="f1">Export data</span><span class="small muted">' + (s.lastExport ? 'Last ' + dDM(s.lastExport) : 'No backup yet') + '</span><span class="chev">' + ic('chev', 16) + '</span></button>' +
     '<label class="item" style="min-height:52px;cursor:pointer"><span class="f1">Import data</span><span class="small muted">JSON</span><span class="chev">' + ic('chev', 16) + '</span><input type="file" accept=".json,application/json" data-ch="importFile" hidden></label></div></section>';
 }
 
@@ -2429,7 +2450,7 @@ var H = {
   importYes: function () {
     var d = U.imp; if (!d) return;
     var oldW = S.workouts.map(function (w) { return w.id; }), oldS = S.splits.map(function (x) { return x.id; });
-    S.settings = Object.assign(clone(DEF), d.settings, { onboarded: true });
+    S.settings = Object.assign(clone(DEF), d.settings, { onboarded: true, lastExport: Date.now() });
     S.splits = d.splits; S.workouts = d.workouts.slice().sort(function (a, b) { return b.start - a.start; }); S.weights = d.weights || []; S.custom = d.custom || []; S.active = null;
     var nw = S.workouts.map(function (w) { return w.id; }), ns = S.splits.map(function (x) { return x.id; });
     oldW.forEach(function (id) { if (nw.indexOf(id) < 0) dbDel('workouts/' + id); });
@@ -2441,12 +2462,12 @@ var H = {
   export: async function () {
     var data = JSON.stringify({ app: 'setlog', exported: new Date().toISOString(), settings: S.settings, splits: S.splits, workouts: S.workouts, weights: S.weights, custom: S.custom }, null, 2);
     var d = new Date(), name = 'setlog-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
-    if (dl) { try { await dl.save({ filename: name, data: data }); } catch (e) {} return; }
+    if (dl) { try { await dl.save({ filename: name, data: data }); exported(); } catch (e) {} return; }
     try {
       var f = new File([data], name, { type: 'application/json' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); exported(); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); exported();
   }
 };
 
@@ -2845,8 +2866,8 @@ document.addEventListener('pointerup', endSw);
 document.addEventListener('pointercancel', endSw);
 
 /* ---------- boot ---------- */
-lsLoad(); afterLoad(); render(); initDb();
+lsLoad(); afterLoad(); render(); initDb(); askPersist();
 })();
 </script>
 
-<script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') r.update().catch(function () {}); }); }).catch(function () {}); });</script>
