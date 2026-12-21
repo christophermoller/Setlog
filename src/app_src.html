@@ -392,7 +392,24 @@ svg .hit{cursor:pointer}
 #tabs .wbtn .wc{width:44px;height:30px;margin:-3px 0;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);transition:background .2s ease,color .2s ease}
 #tabs .wbtn[aria-current="page"]:not(.live) .wc{background:transparent;color:var(--accent-text)}
 #tabs .wbtn.live .wc{background:var(--accent);color:var(--on-accent)}
-#tabs .wbtn .rt{color:var(--accent-text);font-variant-numeric:tabular-nums}
+#tabs .wbtn.live .wc,#tabs .wbtn.live .wl{transition:none}
+#tabs .wbtn .rt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--accent-text);font-variant-numeric:tabular-nums;opacity:0;pointer-events:none}
+#tabs .wbtn.resting .rt{opacity:1}
+#tabs .wbtn.resting .wc,#tabs .wbtn.resting .wl{opacity:0}
+@media (prefers-reduced-motion: no-preference){
+#tabs .wbtn.rin .wc{animation:wIconOut .5s cubic-bezier(.22,1,.36,1) var(--d0,0ms) both}
+#tabs .wbtn.rin .wl{animation:wLblOut .35s cubic-bezier(.22,1,.36,1) var(--d0,0ms) both}
+#tabs .wbtn.rin .rt{animation:wTimeIn .6s cubic-bezier(.22,1,.36,1) calc(var(--d0,0ms) + 80ms) both}
+#tabs .wbtn.rout .rt{animation:wTimeOut .4s cubic-bezier(.22,1,.36,1) var(--d0,0ms) both}
+#tabs .wbtn.rout .wc{animation:wIconIn .6s cubic-bezier(.22,1,.36,1) calc(var(--d0,0ms) + 80ms) both}
+#tabs .wbtn.rout .wl{animation:wLblIn .5s cubic-bezier(.22,1,.36,1) calc(var(--d0,0ms) + 160ms) both}
+}
+@keyframes wIconOut{from{opacity:1;transform:none;filter:blur(0)}to{opacity:0;transform:translateY(-8px) scale(.7);filter:blur(4px)}}
+@keyframes wLblOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
+@keyframes wTimeIn{from{opacity:0;transform:translateY(10px) scale(.9);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes wTimeOut{from{opacity:1;transform:none;filter:blur(0)}to{opacity:0;transform:translateY(-8px) scale(.92);filter:blur(4px)}}
+@keyframes wIconIn{from{opacity:0;transform:translateY(10px) scale(.7);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes wLblIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .cal button{border:0;padding:0;font:inherit;font-style:normal;aspect-ratio:1;max-width:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums;background:var(--accent);color:var(--on-accent);font-weight:700}
 .cal button.t{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}
 .cal .cd,.cal button.cd{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;box-shadow:none;color:var(--text);padding:0;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;border-radius:12px}
@@ -491,6 +508,7 @@ b,strong,.b{font-weight:600}
  -webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.08);backdrop-filter:blur(14px) saturate(1.9) brightness(1.08);
  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset -1px -1px 0 -.5px rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -10px 20px -12px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.2)}
 :root[data-glass] #tabs .tind{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:inset 1px 1px 0 -.5px rgba(255,255,255,.7),inset -1px -1px 0 -.5px rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.18)}
+:root[data-glass] #tabs .wbtn.live[aria-current="page"] .wc,:root[data-glass] #tabs .wbtn.resting .wc{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--accent-text)!important}
 :root[data-glass] #tabs .wbtn.live .wc{box-shadow:inset 0 1px 0 var(--g-spec),inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent)}
 :root[data-glass] .seg button.on,:root[data-glass] .chip.on{color:var(--text)!important}
 :root[data-glass] .chips.slid .chip.on,:root[data-glass] .seg.slid button.on{background:transparent!important;box-shadow:none}
@@ -1015,7 +1033,9 @@ function doRender() {
   var auraOn = true; $('#aura').classList.toggle('on', auraOn); $('#app').classList.toggle('glass', auraOn);
   var tabsOn = !NOTABS[U.route];
   $('#tabs').hidden = !tabsOn;
-  if (tabsOn) { $('#tabs').innerHTML = tabsHtml(); tindSync(); }
+  if (tabsOn) { $('#tabs').innerHTML = tabsHtml(); tindSync();
+    var rsNow = !!(S.active && S.active.rest); if (U._rsW != null && rsNow !== U._rsW) U._rsT = Date.now(); U._rsW = rsNow;
+    var rsEl = Date.now() - (U._rsT || 0), wb = $('#tabs .wbtn.live'); if (wb && rsEl < 700) { wb.style.setProperty('--d0', -rsEl + 'ms'); wb.classList.add(rsNow ? 'rin' : 'rout'); } }
   document.documentElement.style.setProperty('--tabh', tabsOn ? tabsSpace() + 'px' : '0px');
   tbarSync(); rollSync();
   $('#mini').hidden = true;
@@ -1225,8 +1245,9 @@ function tabsHtml() {
   return t.map(function (x) {
     var on = cur === x[0] ? ' aria-current="page"' : '';
     if (x[0] === 'workout') {
-      var lbl = a ? (a.rest ? '<span id="miniRest" class="rt"></span>' : '<span>Workout</span>') : '<span>Start</span>';
-      return '<button class="wbtn' + (a ? ' live' : '') + '" data-a="tabW"' + on + ' aria-label="' + (a ? 'Current workout' : 'Start workout') + '"><span class="wc">' + (a ? ic('dumbbell', 22, 2.4) : ic('play', 18)) + '</span>' + lbl + '</button>';
+      if (!a) return '<button class="wbtn" data-a="tabW"' + on + ' aria-label="Start workout"><span class="wc">' + ic('play', 18) + '</span><span>Start</span></button>';
+      var rs = !!a.rest, left = rs ? (a.rest.paused != null ? a.rest.paused / 1000 : (a.rest.end - Date.now()) / 1000) : 0;
+      return '<button class="wbtn live' + (rs ? ' resting' : '') + '" data-a="tabW"' + on + ' aria-label="Current workout"><span class="wc">' + ic('dumbbell', 22, 2.4) + '</span><span class="wl">Workout</span><span class="rt tnum" data-rt aria-hidden="' + !rs + '">' + (rs ? (U._rtLast = mmss(Math.max(0, Math.ceil(left)))) : (U._rtLast || '')) + '</span></button>';
     }
     return '<button data-a="tab" data-t="' + x[0] + '"' + on + '>' + ic(x[2], 24) + '<span>' + x[1] + '</span></button>';
   }).join('');
@@ -1246,6 +1267,7 @@ function tick() {
   var t = $('#restTime'); if (t) t.textContent = mmss(Math.ceil(left));
   var b = $('#restBar'); if (b) b.style.width = Math.max(0, Math.min(100, 100 * (1 - left / r.total))) + '%';
   if (mr) mr.textContent = mmss(Math.ceil(left));
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-rt]'), function (x) { x.textContent = U._rtLast = mmss(Math.max(0, Math.ceil(left))); });
   var orr = $('#ovRest'); if (orr) orr.textContent = mmss(Math.ceil(left));
 }
 setInterval(tick, 250);
