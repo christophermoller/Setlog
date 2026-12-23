@@ -130,7 +130,7 @@ button:disabled{opacity:.4;cursor:default}
 .nsec span{font-size:15px;color:var(--muted);white-space:pre-wrap;line-height:1.45}
 .ccard{display:flex;align-items:center;gap:12px;width:100%;border:0;color:var(--text);text-align:left;padding:14px 16px 14px 20px;border-radius:20px;min-height:64px}
 .cico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--card2);color:var(--accent-text)}
-.cplus{width:32px;height:32px;flex:none;border-radius:16px;display:grid;place-items:center;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.cplus{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--text);background:var(--btn);box-shadow:var(--btnrim)}
 .ccal .cd.off{opacity:.3}
 .ccal .cd.t>span{background:none;color:var(--accent-text)}
 .ccal .cd.sel>span{width:30px;height:30px;border-radius:50%;justify-content:center;background:var(--text);color:var(--bg);font-weight:700}
@@ -336,6 +336,7 @@ svg .hit{cursor:pointer}
 .cal i.t{box-shadow:inset 0 0 0 2px var(--text)}
 .group{background:var(--card);border-radius:16px;padding:4px 14px;display:flex;flex-direction:column}
 .group>.row{min-height:52px;gap:10px}
+.grow{border:0;background:none;color:var(--text);font-size:15px;text-align:left;padding:0;width:100%;cursor:pointer}.grow .chev{color:var(--muted);display:inline-flex}
 .mini-stepper{display:flex;align-items:center;gap:6px}
 .mini-stepper button{width:36px;height:36px;border:0;border-radius:10px;background:var(--card2);color:var(--text);font-size:18px}
 .mini-stepper b{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
@@ -529,7 +530,22 @@ b,strong,.b{font-weight:600}
 :root[data-glass] #aura i:nth-child(3){--o:.22}
 :root[data-glass] .btn:not(.primary):not(.ghost){background:color-mix(in srgb,var(--card2) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.07)}
 :root[data-glass] .chip:not(.on){background:color-mix(in srgb,var(--card2) 50%,transparent)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-:root[data-glass][data-app-theme="dusk"] :is(.btn.primary,.seg > .ind,.chips > .ind,[style*="background:var(--accent)"]){background:var(--g-grad)!important}
+
+/* One system. Primary = theme gradient. Selected = light glass. Button = quiet glass, 12px. Data = plain text. Same in every theme */
+:root[data-glass]{--sel:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1));--selrim:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.12);--btn:color-mix(in srgb,var(--card2) 62%,transparent);--btnrim:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.07)}
+:root[data-glass][data-app-theme="graphite"]{--g-grad:linear-gradient(90deg,#4C4C53,#77777F)}
+:root[data-glass][data-app-theme="rose"]{--g-grad:linear-gradient(90deg,#8F3F63,#C06A86)}
+:root[data-glass] :is(.btn.primary,.btn[style*="background:var(--accent)"]){background:var(--g-grad)!important;color:#fff!important}
+:root[data-glass] :is(.seg > .ind,.chips > .ind,.chip.on,.starbtn.on,.btn.noteon){background:var(--sel)!important;color:var(--text)!important;box-shadow:var(--selrim)!important}
+:root[data-glass] :is(.chips.slid .chip.on,.seg.slid button.on){background:transparent!important;box-shadow:none!important}
+:root[data-glass] .actbox .sw-wrap .item.next,:root[data-glass] :is(.opt.on,.item.next,.hlc.on,.item[style*="background:var(--card2)"]){background:var(--sel)!important;box-shadow:var(--selrim)!important}
+:root[data-glass] :is(.iconbtn:not([style*="background:none"]),.starbtn:not(.on),.vchip,.ctl4 button,.rbs button,.mini-stepper button,.btn:not(.primary):not(.ghost):not([style*="background:var(--accent)"])){background:var(--btn)!important;box-shadow:var(--btnrim)}
+:root[data-glass] :is(.iconbtn,.starbtn,.vchip,.mini-stepper button,.ctl4 button,.rbs button,.btn.sm){border-radius:12px}
+.iconbtn{width:40px;height:40px}.starbtn{height:36px;min-width:36px}.vchip{min-height:34px}
+.setchips{gap:4px 18px}.setchips b,.pill{background:none!important;box-shadow:none!important;padding:0;border-radius:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px 20px}
+.sheet .btn.block{font-size:16px;font-weight:700}
+.opt{border-radius:16px}.search,.tile,.hlc,.ta,.cfield{border-radius:14px}
 
 /* Font family */
 :root[data-font="sf"] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -1323,7 +1339,7 @@ function vHome() {
     var nd = 0, nt = 0; a.exercises.forEach(function (e) { nt += e.sets.length; nd += e.sets.filter(function (s) { return s.done; }).length; });
     if (isStale(a)) hero = staleCard(); else hero = '<section class="card pad col g14"><div class="col g6"><span class="eyebrow">In progress</span><h1 class="h1 xl">' + esc(a.name) + '</h1><span class="muted" style="font-size:15px">' + nd + ' of ' + nt + ' sets</span></div><button class="btn primary block" data-a="resumeOv">Resume</button></section>';
   } else {
-    var link = sp ? '<button class="row between divbot" data-a="tab" data-t="splits" style="border:0;background:none;color:var(--text);padding-left:0;padding-right:0;text-align:left;margin:-6px 0 -2px;min-height:44px"><span class="col g2"><span class="small muted">Current split</span><b style="font-size:15px">' + esc(sp.name) + '</b></span><span class="muted">' + ic('chev', 18) + '</span></button>' : '';
+    var link = sp ? '<button class="row between divbot" data-a="tab" data-t="splits" style="border:0;background:none;color:var(--text);padding-left:0;padding-right:0;text-align:left;margin:-6px 0 -2px;min-height:44px"><span class="col g2"><span class="small muted">Active split</span><b style="font-size:15px">' + esc(sp.name) + '</b></span><span class="muted">' + ic('chev', 18) + '</span></button>' : '';
     var main = wk ?
       '<div class="col g6"><span class="eyebrow">Next up</span>' + (sp.workouts.length > 1 ? '<button class="h1 xl titlebtn' + (U.homeOpen ? ' open' : '') + '" data-a="homeToggle" aria-expanded="' + !!U.homeOpen + '">' + esc(wk.name) + '<span class="tchev">' + ic('down', 22, 2.4) + '</span></button>' : '<h1 class="h1 xl">' + esc(wk.name) + '</h1>') + '<span class="muted" style="font-size:15px">' + pl(wk.items.length, 'exercise') + SEP + estMin(wk.items) + ' min</span></div>' +
       (sp.workouts.length > 1 && U.homeOpen ? '<div class="chips" role="radiogroup" aria-label="Workout" style="margin:0 -20px;padding:2px 20px;scroll-padding:0 20px">' + sp.workouts.map(function (x) { var on = x.id === wk.id; return '<button class="chip' + (on ? ' on' : '') + '" style="display:inline-flex;align-items:center;min-height:32px;font-size:14px;font-weight:600;padding:0 12px;background:' + (on ? '' : 'var(--card2)') + '" role="radio" aria-checked="' + on + '"' + (x.id === lastT ? ' aria-label="' + esc(x.name) + '. Last trained"' : '') + ' data-a="pickW" data-w="' + x.id + '">' + (x.id === lastT ? '<span style="display:inline-flex;margin-right:5px;opacity:.7" title="Last trained">' + ic('history', 13, 2.2) + '</span>' : '') + esc(x.name) + '</button>'; }).join('') + '</div>' : '') +
@@ -1494,7 +1510,7 @@ function shBusy() {
 function shImport() {
   var d = U.imp; if (!d) return '';
   return '<div class="col g6"><h2 class="h2">Replace all data?</h2><span class="muted" style="font-size:15px">' + pl(d.workouts.length, 'workout') + SEP + pl(d.splits.length, 'split') + (d.exported ? SEP + dDM(Date.parse(d.exported)) : '') + '</span></div>' +
-    '<div class="grid2"><button class="btn block" style="background:var(--card2)" data-a="closeSheet">No</button><button class="btn block" style="background:var(--text);color:var(--bg)" data-a="importYes">Yes</button></div>';
+    '<div class="grid2"><button class="btn block" style="background:var(--card2)" data-a="closeSheet">No</button><button class="btn primary block" data-a="importYes">Yes</button></div>';
 }
 function shDraftPick() {
   var d = U.draft, sp = d && splitById(d.splitId); if (!sp) return '';
@@ -1507,7 +1523,7 @@ function shDraftPick() {
 }
 function shDelSplit() {
   var sp = splitById(U.delSplit);
-  return '<h2 class="h2">Delete ' + esc(sp ? sp.name : 'split') + '?</h2><div class="grid2"><button class="btn block" style="background:var(--card2)" data-a="closeSheet">No</button><button class="btn block" style="background:var(--text);color:var(--bg)" data-a="splitDelYes">Yes</button></div>';
+  return '<h2 class="h2">Delete ' + esc(sp ? sp.name : 'split') + '?</h2><div class="grid2"><button class="btn block" style="background:var(--card2)" data-a="closeSheet">No</button><button class="btn primary block" data-a="splitDelYes">Yes</button></div>';
 }
 function bestOf(k) { var p = k.split('|'), b = 0; S.workouts.forEach(function (w) { w.exercises.forEach(function (e) { if (e.exId === p[0] && e.variant === p[1]) working(e.sets).forEach(function (x) { b = Math.max(b, score(x, 'kg')); }); }); }); return Math.round(b); }
 function pkList() {
@@ -1523,7 +1539,7 @@ function shPick() {
 function shNoteEx() {
   var ex = curEx(); if (!ex) return '';
   return '<div class="col g4"><span class="eyebrow">Note</span><h2 class="h2">' + esc(exName(ex.exId)) + '</h2></div>' +
-    '<textarea id="noteIn" class="ta" data-in="noteEx" rows="4" placeholder="How did it go" style="min-height:104px">' + esc(ex.note || '') + '</textarea>' +
+    '<textarea id="noteIn" class="ta" data-in="noteEx" rows="4" placeholder="Add a note" style="min-height:104px">' + esc(ex.note || '') + '</textarea>' +
     lastNoteHtml(ex) +
     '<button class="btn block" style="background:var(--card2)" data-a="closeSheet">Done</button>';
 }
@@ -1658,7 +1674,7 @@ function vSummary() {
   var upd = U.tplDiff && U.tplDiff.sumId === w.id ? '<section class="card col g12" style="padding:16px;border-radius:20px"><span class="col g2"><b style="font-size:16px">Update ' + esc(w.name) + '?</b><span class="small muted">Save today’s exercises to your split</span></span>' +
     '<div class="grid2"><button class="btn" style="background:var(--card2);min-height:46px" data-a="tplKeep">Keep</button><button class="btn" style="background:var(--accent);color:var(--on-accent);min-height:46px" data-a="tplUpdate">Update</button></div></section>' : '';
   return '<div class="col g6"><div class="rise blk"><div class="col g6"><span class="eyebrow">Workout complete</span><h1 class="h1" style="font-size:34px">' + esc(w.name) + '</h1></div></div><span class="muted small fup">' + dWDM(w.start) + '</span></div>' + upd + tiles + notesHtml(w) + prs + pl +
-    (mus ? '<section class="col g8"><h2 class="label">Muscles hit</h2><div class="row g6" style="flex-wrap:wrap">' + mus + '</div></section>' : '') +
+    (mus ? '<section class="col g8"><h2 class="label">Muscles hit</h2><div class="pills">' + mus + '</div></section>' : '') +
     '<section class="col g8"><div class="row between"><h2 class="label">This week</h2><span class="tnum" style="font-size:14px"><b>' + wc + '</b> <span class="muted">of ' + goal + '</span></span></div><span class="dots wide" aria-hidden="true">' + weekDots() + '</span></section>' +
     '<button class="btn primary block mt-auto" data-a="tab" data-t="home">Done</button>';
 }
@@ -1760,7 +1776,7 @@ function wkRows(sp) {
     var isLast = lastW && lastSplitW && lastSplitW.id === lastW.id;
     var now = S.active && S.active.tplId === w.id;
     var tag = now ? '<span class="tag">Now</span>' : nxt ? '<span class="tag">Next</span>' : (isLast ? '<span style="display:inline-flex;color:var(--muted);opacity:.85;margin-right:2px" title="Last trained" aria-label="Last trained">' + ic('history', 16, 2.2) + '</span>' : '');
-    var inner = '<button class="item" style="min-height:58px;' + (nxt ? 'background:var(--card2);box-shadow:inset 0 0 0 1.5px var(--accent)' : '') + '" data-a="tplOpen" data-s="' + sp.id + '" data-w="' + w.id + '"><span class="col g2 f1"><b>' + esc(w.name) + '</b><span class="small muted">' + pl(w.items.length, 'exercise') + (lastW ? SEP + dWDM(lastW.start) : '') + '</span></span>' + tag + '<span class="chev">' + ic('chev', 18) + '</span></button>';
+    var inner = '<button class="item' + (nxt ? ' next' : '') + '" style="min-height:58px" data-a="tplOpen" data-s="' + sp.id + '" data-w="' + w.id + '"><span class="col g2 f1"><b>' + esc(w.name) + '</b><span class="small muted">' + pl(w.items.length, 'exercise') + (lastW ? SEP + dWDM(lastW.start) : '') + '</span></span>' + tag + '<span class="chev">' + ic('chev', 18) + '</span></button>';
     return swipeRow(inner, swAct('wkDel', 'data-s="' + sp.id + '" data-i="' + i + '"', 'trash', 'Delete', 'del'));
   }).join('');
 }
@@ -1791,8 +1807,8 @@ function vSplits() {
   var act = sp ? spCard(sp, true, openId === sp.id) : '';
   var others = S.splits.filter(function (x) { return !sp || x.id !== sp.id; }).map(function (x) { return spCard(x, false, openId === x.id); });
   TEMPLATES.forEach(function (t, i) { if (!S.splits.some(function (x) { return x.tplKey === t.key; })) others.push('<div class="spw"><button class="item spc" data-a="spToggleT" data-i="' + i + '" aria-expanded="false"><span class="col g2 f1"><b>' + esc(t.name) + '</b><span class="small muted">' + pl(t.workouts.length, 'workout') + '</span></span><span class="chev">' + ic('down', 18) + '</span></button></div>'); });
-  return '<div class="row between g8"><h1 class="h1">Splits</h1><span class="row" style="gap:8px"><button class="btn sm" data-a="startEmpty">' + ic('plus', 16, 2.4) + 'New workout</button><button class="btn sm" data-a="exLib">' + ic('search', 16, 2.2) + 'Exercises</button></span></div>' + act +
-    '<section class="col g6" style="margin-top:10px"><div class="row between" style="margin-bottom:4px"><h2 class="label" style="margin:0">Other splits</h2><button class="btn ghost" style="min-height:32px;padding:0 4px 0 8px;color:var(--text)" data-a="splitCreate">' + ic('plus', 16, 2.4) + 'Create</button></div>' + others.join('') + '</section>';
+  return '<div class="row between g8"><h1 class="h1">Splits</h1><span class="row" style="gap:8px"><button class="btn sm" data-a="startEmpty">' + ic('plus', 16, 2.4) + 'Empty workout</button><button class="btn sm" data-a="exLib">' + ic('search', 16, 2.2) + 'Exercises</button></span></div>' + act +
+    '<section class="col g6" style="margin-top:10px"><div class="row between" style="margin-bottom:4px"><h2 class="label" style="margin:0">Other splits</h2><button class="btn ghost" style="min-height:32px;padding:0 4px 0 8px;color:var(--text)" data-a="splitCreate">' + ic('plus', 16, 2.4) + 'New split</button></div>' + others.join('') + '</section>';
 }
 function vSplit() {
   var sp = splitById(U.splitId); if (!sp) { U.route = 'splits'; return vSplits(); }
@@ -1875,7 +1891,7 @@ function highlights() {
     });
   });
   if (S.workouts[0]) { var an = analyze(S.workouts[0]); if (an.plateau) out.push('<button class="card col g2 hlc" data-a="pkPick" data-k="' + esc(an.plateau.k) + '"><b style="font-size:15px">Plateau: ' + esc(an.plateau.name) + '</b><span class="small muted">' + esc(an.plateau.set) + ' three sessions in a row. Try ' + an.plateau.next + ' kg or one more rep.</span></button>'); }
-  prs.filter(function (p) { return p.t > Date.now() - 30 * 864e5; }).slice(-2).reverse().forEach(function (p) { out.push('<button class="card col g2 hlc' + (p.k === U.pKey ? ' on' : '') + '" data-a="pkPick" data-k="' + esc(p.k) + '"><b style="font-size:15px">New PR: ' + esc(p.name) + '</b><span class="small muted">' + esc(p.set) + ' on ' + dDM(p.t) + '</span></button>'); });
+  prs.filter(function (p) { return p.t > Date.now() - 30 * 864e5; }).slice(-2).reverse().forEach(function (p) { out.push('<button class="card col g2 hlc' + (p.k === U.pKey ? ' on' : '') + '" data-a="pkPick" data-k="' + esc(p.k) + '"><b style="font-size:15px">' + esc(p.name) + '</b><span class="small muted">' + esc(p.set) + SEP + dDM(p.t) + '</span></button>'); });
   return out.join('');
 }
 function vProgress() {
@@ -1899,7 +1915,7 @@ function vProgress() {
   return head + '<button class="item" style="min-height:56px" data-a="pkOpen"><span class="col g2 f1"><span class="small muted">Exercise</span><b style="font-size:17px">' + esc(keyLabel(U.pKey)) + '</b></span><span class="chev">' + ic('down', 18, 2.2) + '</span></button>' +
     '<div class="col g4"><span class="small muted">Est. 1RM</span><div class="chart">' + (pts.length >= 2 ? lineChart(pts, 'kg') : '<p class="muted small">Log it twice to see a curve.</p>') + '</div>' +
     (bestS ? '<div class="row between small" style="padding:2px 2px 0"><span class="muted">Best set</span><span class="tnum"><b>' + cntNums(esc(fmtSet(bestS.s, 'kg'))) + '</b><span class="muted">' + SEP + dDM(bestS.t) + '</span></span></div>' : '') + '</div>' +
-    (hl ? '<section class="col g8"><h2 class="h2" style="font-size:18px">Highlights</h2>' + hl + '</section>' : '');
+    (hl ? '<section class="col g8"><h2 class="label">Recent PRs</h2>' + hl + '</section>' : '');
 }
 function histRow(w) {
   var dd = new Date(w.start);
@@ -1928,11 +1944,9 @@ function vAttendance() {
 function vMuscles() {
   var since = Date.now() - 7 * 864e5, cnt = {};
   S.workouts.forEach(function (w) { if (w.start < since) return; w.exercises.forEach(function (e) { var g = LIBM[e.exId] && LIBM[e.exId].g; if (g) cnt[g] = (cnt[g] || 0) + working(e.sets).length; }); });
-  var tr = S.settings.tracked, mx = 1; tr.forEach(function (g) { mx = Math.max(mx, cnt[g] || 0); });
+  var tr = MGROUPS, mx = 1; tr.forEach(function (g) { mx = Math.max(mx, cnt[g] || 0); });
   var rows = tr.slice().sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0); }).map(function (g) { var v = cnt[g] || 0; return '<div class="hb"' + (v ? '' : ' style="color:var(--muted)"') + '><span>' + g + '</span><span class="tr"><i style="width:' + (100 * v / mx).toFixed(1) + '%"></i></span><b>' + cntSpan(v) + '</b></div>'; }).join('');
-  var not = MGROUPS.filter(function (g) { return tr.indexOf(g) < 0; });
-  return '<h2 class="h2" style="font-size:18px">Last 7 days</h2><div class="hbars">' + rows + '</div>' +
-    '<button class="row between" data-a="tab" data-t="settings" style="border:0;background:none;color:var(--muted);font-size:14px;min-height:44px;padding:0"><span>' + (not.length ? 'Not tracked: ' + not.join(', ') : 'All groups tracked') + '</span><span class="b" style="color:var(--text)">Change</span></button>';
+  return '<h2 class="label">Working sets last 7 days</h2><div class="hbars">' + rows + '</div>';
 }
 
 /* ---------- views: body ---------- */
@@ -1963,13 +1977,12 @@ function vSettings() {
     '<section class="col g6"><h2 class="label">Training</h2><div class="group">' + stp('sGoal', 'goal', s.goal, 'Weekly goal') + stp('sRest', 'restBig', mmss(s.restBig), 'Big lift rest') + stp('sRest', 'restSmall', mmss(s.restSmall), 'Small lift rest') +
     '<div class="row between"><span class="f1" style="font-size:15px">Sound when rest ends</span><button class="switch' + (s.sound ? ' on' : '') + '" role="switch" aria-checked="' + s.sound + '" aria-label="Sound when rest ends" data-a="sSound"><i></i></button></div>' +
     '<div class="row between"><span class="f1" style="font-size:15px">Haptics</span><button class="switch' + (s.haptics !== false ? ' on' : '') + '" role="switch" aria-checked="' + (s.haptics !== false) + '" aria-label="Haptics" data-a="sHaptics"><i></i></button></div></div></section>' +
-    '<section class="col g6"><h2 class="label">Muscle groups to track</h2><div class="row g6" style="flex-wrap:wrap">' + MGROUPS.map(function (g) { var on = s.tracked.indexOf(g) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-a="sTrack" data-g="' + g + '">' + g + '</button>'; }).join('') + '</div></section>' +
-    '<section class="col g6"><h2 class="label">Theme</h2><div class="themes" role="radiogroup" aria-label="Theme">' + themes.map(function (t) { var on = s.theme === t[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sTheme" data-t="' + t[0] + '"><span class="sw" style="background:' + t[2] + ';box-shadow:inset 0 0 0 1px var(--line)"><i style="background:' + t[3] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div></section>' +
+    '<section class="col g6"><h2 class="label" style="margin-bottom:6px">Theme</h2><div class="themes" role="radiogroup" aria-label="Theme">' + themes.map(function (t) { var on = s.theme === t[0]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a="sTheme" data-t="' + t[0] + '"><span class="sw" style="background:' + t[2] + ';box-shadow:inset 0 0 0 1px var(--line)"><i style="background:' + t[3] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div></section>' +
     (S.custom.some(function (c) { return !c.hidden && !c.override && false; }) ? '<section class="col g6"><h2 class="label">My exercises</h2><div class="col g6">' + S.custom.filter(function (c) { return !c.hidden; }).map(function (c) {
       return swipeRow('<div class="item" style="min-height:56px"><span class="col g2 f1"><b>' + esc(c.n) + '</b><span class="small muted">' + esc(c.g) + SEP + c.v.map(esc).join(SEP) + '</span></span></div>', swAct('cxDel', 'data-x="' + c.id + '"', 'trash', 'Delete', 'del'));
     }).join('') + '</div></section>' : '') +
-    '<section class="col g6"><h2 class="label">Data</h2><div class="col g6"><button class="item" style="min-height:52px" data-a="export"><span class="f1">Export data</span><span class="small muted">' + (s.lastExport ? 'Last ' + dDM(s.lastExport) : 'No backup yet') + '</span><span class="chev">' + ic('chev', 16) + '</span></button>' +
-    '<label class="item" style="min-height:52px;cursor:pointer"><span class="f1">Import data</span><span class="small muted">JSON</span><span class="chev">' + ic('chev', 16) + '</span><input type="file" accept=".json,application/json" data-ch="importFile" hidden></label></div></section>';
+    '<section class="col g6"><h2 class="label">Data</h2><div class="group"><button class="row between grow" data-a="export"><span class="f1">Export</span><span class="small muted">' + (s.lastExport ? 'Last ' + dDM(s.lastExport) : 'No backup yet') + '</span><span class="chev">' + ic('chev', 16) + '</span></button>' +
+    '<label class="row between grow"><span class="f1">Import</span><span class="chev">' + ic('chev', 16) + '</span><input type="file" accept=".json,application/json" data-ch="importFile" hidden></label></div></section>';
 }
 
 var VIEWS = { onb1: vOnb1, onb2: vOnb2, home: vHome, workout: vWorkout, summary: vSummary, history: function () { U.pTab = 'history'; U.route = 'progress'; return vProgress(); }, detail: vDetail, splits: vSplits, split: vSplit, preview: vPreview, newex: vNewEx, exlib: vLibrary, tpl: vTpl, progress: vProgress, body: function () { U.pTab = 'body'; U.route = 'progress'; return vProgress(); }, settings: vSettings, library: vLibrary };
@@ -2431,7 +2444,6 @@ var H = {
   sHaptics: function () { S.settings.haptics = S.settings.haptics === false; saveSettings(); render(); haptic(); },
   sSound: function () { S.settings.sound = !S.settings.sound; saveSettings(); render(); if (S.settings.sound) { ensureAudio(); beep(); } },
   sStep: function (d) { var k = d.k, opts = [0.5, 1, 1.25, 2, 2.5, 5, 10], i = opts.indexOf(S.settings.steps[k]); if (i < 0) i = 4; i = Math.max(0, Math.min(opts.length - 1, i + +d.d)); S.settings.steps[k] = opts[i]; saveSettings(); render(); },
-  sTrack: function (d) { var t = S.settings.tracked, i = t.indexOf(d.g); if (i >= 0) t.splice(i, 1); else t.push(d.g); saveSettings(); render(); },
   sTheme: function (d) { S.settings.theme = d.t; saveSettings(); applyTheme(); render(); },
   importYes: function () {
     var d = U.imp; if (!d) return;
