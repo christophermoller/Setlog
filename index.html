@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Setlog">
 <meta name="theme-color" content="#1B1B1D">
-<meta name="setlog-version" content="5ad588c0af">
+<meta name="setlog-version" content="47e749dd37">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone),(display-mode: fullscreen){html:root,html:root body{height:100vh}
@@ -279,10 +279,6 @@ button:disabled{opacity:.4;cursor:default}
 .steps i{height:4px;border-radius:2px;background:var(--card2)}.steps i.on{background:var(--accent)}
 
 /* home, misc */
-.dots{display:grid;grid-template-columns:repeat(7,14px);gap:5px}
-.dots i{width:14px;height:14px;border-radius:7px;background:var(--card2)}
-.dots i.d{background:var(--accent)}.dots i.t{background:transparent;box-shadow:inset 0 0 0 2px var(--text)}
-.dots i.d.t{background:var(--accent)}
 .divtop{padding-top:6px}
 .divbot{padding-bottom:6px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -415,9 +411,8 @@ svg .hit{cursor:pointer}
 #tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border:0;background:none;color:var(--muted);font-size:12px;font-weight:700}
 #tabs button[aria-current="page"]{color:var(--accent-text)}
 #tabs .wbtn{gap:4px}
-#tabs .wbtn .wc{width:44px;height:30px;margin:-3px 0;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);transition:background .2s ease,color .2s ease}
-#tabs .wbtn[aria-current="page"]:not(.live) .wc{background:transparent;color:var(--accent-text)}
-#tabs .wbtn.live .wc{background:var(--accent);color:var(--on-accent)}
+#tabs .wbtn .wc{width:44px;height:30px;margin:-3px 0;border-radius:15px;display:flex;align-items:center;justify-content:center;color:inherit;transition:color .2s ease}
+#tabs .wbtn.live{color:var(--accent-text)}
 #tabs .wbtn.live .wc,#tabs .wbtn.live .wl{transition:none}
 #tabs .wbtn .rt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--accent-text);font-variant-numeric:tabular-nums;opacity:0;pointer-events:none}
 #tabs .wbtn.resting .rt{opacity:1}
@@ -440,8 +435,9 @@ svg .hit{cursor:pointer}
 .cal button.t{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}
 .cal .cd,.cal button.cd{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;box-shadow:none;color:var(--text);padding:0;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;border-radius:12px}
 .cal button.cd{font-weight:700}
-.cal .cd i{aspect-ratio:auto;width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
-.cal .cd i.no{background:transparent}
+.cal .cd em{height:9px;display:flex;align-items:center;justify-content:center;gap:3px}
+.mk,.cal .cd i.mk{aspect-ratio:auto;width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;display:block}
+.mp{display:block;flex:none;overflow:visible}.mp path{fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cal .cd.t>span{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--text);color:var(--bg);font-weight:700}
 .cal .cd>span{height:30px;display:flex;align-items:center}
 
@@ -501,12 +497,6 @@ button:active{transform:scale(.96);filter:brightness(.9)}
 .ovbar{padding:0 16px;gap:16px}
 .rest{padding:16px}
 .rest.mini{padding:12px 12px 12px 16px}
-.dots{grid-template-columns:repeat(7,12px);gap:7px;padding-bottom:15px}
-.dots i{width:12px;height:12px;border-radius:6px;position:relative}
-.dots i::after{content:attr(data-d);position:absolute;top:17px;left:50%;transform:translateX(-50%);font-size:10px;line-height:1;font-style:normal;font-weight:600;color:var(--muted);opacity:.7}
-.dots i.t::after{color:var(--text);opacity:1}
-.dots.wide{grid-template-columns:repeat(7,1fr);gap:0;justify-items:center;padding:4px 0 18px}
-.dots.wide i{width:20px;height:20px;border-radius:10px}.dots.wide i::after{top:26px;font-size:11px}
 .chip{padding:0 16px}
 .srow,.srow.cur{min-height:44px}
 .eyebrow,.label,.tag{font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}
@@ -527,15 +517,12 @@ b,strong,.b{font-weight:600}
 :root[data-glass] .chips > .ind{background:var(--g-fill-on)!important;color:var(--text)!important;box-shadow:inset 0 1px 0 var(--g-spec),inset 0 -1px 0 var(--g-low),inset 0 0 0 1px var(--g-rim)}
 :root[data-glass] .btn.primary,
 :root[data-glass] [style*="background:var(--accent)"],
-:root[data-glass] #tabs .wbtn.live .wc{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) var(--g-tint),transparent),color-mix(in srgb,var(--accent) var(--g-tint2),transparent))!important;color:var(--text)!important;box-shadow:inset 0 1px 0 var(--g-spec),inset 0 -1px 0 var(--g-low),inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent),var(--g-drop);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
 :root[data-glass] .btn.primary{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.22)}
 :root[data-glass] #tabs{left:14px;right:14px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 14px));border-radius:32px;padding:6px;
  background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,transparent),color-mix(in srgb,#fff 4%,transparent) 55%,color-mix(in srgb,#fff 7%,transparent));
  -webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.08);backdrop-filter:blur(14px) saturate(1.9) brightness(1.08);
  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset -1px -1px 0 -.5px rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -10px 20px -12px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.2)}
 :root[data-glass] #tabs .tind{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:inset 1px 1px 0 -.5px rgba(255,255,255,.7),inset -1px -1px 0 -.5px rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.18)}
-:root[data-glass] #tabs .wbtn.live[aria-current="page"] .wc,:root[data-glass] #tabs .wbtn.resting .wc{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--accent-text)!important}
-:root[data-glass] #tabs .wbtn.live .wc{box-shadow:inset 0 1px 0 var(--g-spec),inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent)}
 :root[data-glass] .seg button.on,:root[data-glass] .chip.on{color:var(--text)!important}
 :root[data-glass] .chips.slid .chip.on,:root[data-glass] .seg.slid button.on{background:transparent!important;box-shadow:none}
 :root[data-glass] .seg{background:var(--g-fill);box-shadow:inset 0 0 0 1px var(--g-rim)}
@@ -569,6 +556,12 @@ b,strong,.b{font-weight:600}
 .setchips{gap:4px 18px}.setchips b,.pill{background:none!important;box-shadow:none!important;padding:0;border-radius:0}
 .pills{display:flex;flex-wrap:wrap;gap:6px 20px}
 .sheet .btn.block{font-size:16px;font-weight:700}
+.wkline{display:flex;flex-direction:column;gap:3px;width:147px;flex:none}.wkline svg{display:block;width:100%;height:auto;overflow:visible;fill:var(--accent)}
+.wkline path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}.wkline .wp{stroke:var(--accent)}.wkline .wl{stroke:var(--muted);opacity:.38}.wkline .wl.f{opacity:.18}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);font-size:10px;line-height:1;font-weight:600;color:var(--muted);text-align:center}.wkl span{opacity:.7}.wkl .t{color:var(--text);opacity:1}
+.wkline.big{width:100%;gap:6px}.wkline.big .wkl{font-size:11px}
+.hpi{display:inline-flex;color:var(--accent-text)}.dmk{width:28px;display:flex;justify-content:center;flex:none}
+.lgd{gap:2px;margin-left:-10px}.lgd button{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;background:none;padding:0 10px;color:var(--muted);font-size:14px;min-height:36px}.lgd b{color:var(--text)}.lgd button.on{background:var(--sel);box-shadow:var(--selrim)}
 .opt{border-radius:16px}.search,.tile,.hlc,.ta,.cfield{border-radius:14px}
 
 /* Font family */
@@ -621,6 +614,7 @@ var P = {
   star: '<path d="m12 3.2 2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.9l-5.3 2.8 1.1-6L3.4 9.5l6-.8z"/>',
   pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>', edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  playO: '<path d="M7.5 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9 4.4a1 1 0 0 0-1.5.8z"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 var PF = {
@@ -649,14 +643,20 @@ function dDM(t) { var d = new Date(t); return d.getDate() + ' ' + MO[d.getMonth(
 function dWDM(t) { var d = new Date(t); return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]; }
 function dayStart(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return +d; }
 function weekStart(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return +d; }
-function weekDots() {
-  var ws = weekStart(Date.now()), today = dayStart(Date.now()), o = '';
+/* dot = strength, pulse = cardio, dot with the pulse cut out = both */
+function kinds(d0, d1) { var r = { s: 0, c: 0 }; S.workouts.forEach(function (w) { if (w.start >= d0 && w.start < d1) r[w.kind === 'cardio' ? 'c' : 's']++; }); return r; }
+function mark(k) { return (k.s ? '<i class="mk"></i>' : '') + (k.c ? '<svg class="mp" width="15" height="9" viewBox="0 0 15 9" aria-hidden="true"><path d="M1 4.5h2.6L5.9 1.2l3.2 6.6 2.1-3.3H14"/></svg>' : ''); }
+function weekLine(big) {
+  var ws = weekStart(Date.now()), today = dayStart(Date.now()), C = big ? 46 : 21, H = big ? 30 : 22, y = H / 2, R = big ? 10 : 7, z = big ? 1.35 : 1, g = '', t = '';
   for (var i = 0; i < 7; i++) {
-    var d0 = addDays(ws, i), d1 = addDays(ws, i + 1);
-    var tr = S.workouts.some(function (w) { return w.start >= d0 && w.start < d1; });
-    o += '<i data-d="' + 'MTWTFSS'[i] + '" class="' + (tr ? 'd' : '') + (d0 === today ? ' t' : '') + '"></i>';
+    var d0 = addDays(ws, i), k = kinds(d0, addDays(ws, i + 1)), cx = C * i + C / 2, x0 = C * i, id = 'wm' + (big ? 'b' : '') + i;
+    if (k.s && k.c) g += '<mask id="' + id + '" maskUnits="userSpaceOnUse" x="' + x0 + '" y="0" width="' + C + '" height="' + H + '"><rect x="' + x0 + '" width="' + C + '" height="' + H + '" fill="#fff"/><path d="M' + (cx - 10 * z) + ' ' + y + 'H' + (cx - 3.9 * z) + 'l' + 2.2 * z + ' ' + -4 * z + 'l' + 3.4 * z + ' ' + 8 * z + 'l' + 2.2 * z + ' ' + -4 * z + 'H' + (cx + 10 * z) + '" stroke="#000" style="stroke-width:' + 1.9 * z + '"/></mask>';
+    if (k.s) g += '<circle' + (k.c ? ' mask="url(#' + id + ')"' : '') + ' cx="' + cx + '" cy="' + y + '" r="' + (k.c ? R + .8 : R) + '"/>';
+    else if (k.c) g += '<path class="wp" d="M' + (cx - 8 * z) + ' ' + y + 'h' + 1.8 * z + 'l' + 3 * z + ' ' + -6.4 * z + 'l' + 5.2 * z + ' ' + 12.6 * z + 'l' + 3 * z + ' ' + -6.2 * z + 'h' + 3 * z + '" style="stroke-width:' + 2.2 * z + '"/>';
+    else g += '<path class="wl' + (d0 > today ? ' f' : '') + '" d="M' + (cx - 6 * z) + ' ' + y + 'h' + 12 * z + '"/>';
+    t += '<span' + (d0 === today ? ' class="t"' : '') + '>' + 'MTWTFSS'[i] + '</span>';
   }
-  return o;
+  return '<span class="wkline' + (big ? ' big' : '') + '" aria-hidden="true"><svg viewBox="0 0 ' + C * 7 + ' ' + H + '">' + g + '</svg><span class="wkl">' + t + '</span></span>';
 }
 function addDays(t, n) { var d = new Date(t); d.setDate(d.getDate() + n); return +d; }
 function pl(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
@@ -1305,7 +1305,7 @@ function tabsHtml() {
   return t.map(function (x) {
     var on = cur === x[0] ? ' aria-current="page"' : '';
     if (x[0] === 'workout') {
-      if (!a) return '<button class="wbtn" data-a="tabW"' + on + ' aria-label="Start workout"><span class="wc">' + ic('play', 18) + '</span><span>Start</span></button>';
+      if (!a) return '<button class="wbtn" data-a="tabW"' + on + ' aria-label="Start workout"><span class="wc">' + ic('playO', 24) + '</span><span>Start</span></button>';
       var rs = !!a.rest, left = rs ? (a.rest.paused != null ? a.rest.paused / 1000 : (a.rest.end - Date.now()) / 1000) : 0;
       return '<button class="wbtn live' + (rs ? ' resting' : '') + '" data-a="tabW"' + on + ' aria-label="Current workout"><span class="wc">' + ic('dumbbell', 22, 2.4) + '</span><span class="wl">Workout</span><span class="rt tnum" data-rt aria-hidden="' + !rs + '">' + (rs ? (U._rtLast = mmss(Math.max(0, Math.ceil(left)))) : (U._rtLast || '')) + '</span></button>';
     }
@@ -1371,11 +1371,11 @@ function vHome() {
       '<div class="col g6"><span class="eyebrow">No split</span><h1 class="h1 xl">Pick a split</h1></div><div class="col g8"><button class="btn primary block" data-a="tab" data-t="splits">Splits</button></div>';
     hero = '<section class="card pad col g14 hero">' + link + main + '</section>';
   }
-  var ws = weekStart(Date.now()), dots = weekDots();
+  var ws = weekStart(Date.now());
   var st = streak(), last = S.workouts[0];
   var week = '<section class="card col g12" style="padding:16px 20px;border-radius:20px" aria-label="This week">' +
     '<div class="row between g12"><span class="col g2"><b style="font-size:15px">This week</b>' + (st ? '<span class="small muted"><b style="color:var(--accent-text)">' + roll('streak', st).replace('<span ', '<span data-cnt="' + st + '" ') + '</b> week streak</span>' : '') + '</span>' +
-    '<span class="row g12"><span class="dots" aria-hidden="true">' + dots + '</span><button data-a="tab" data-t="settings" aria-label="Weekly goal: ' + weekCount(ws) + ' of ' + S.settings.goal + '. Change goal" class="tnum" style="border:0;background:none;color:var(--muted);font-size:15px;padding:6px 0"><b style="color:var(--text)">' + roll('week', weekCount(ws)).replace('<span ', '<span data-cnt="' + weekCount(ws) + '" ') + '</b>/' + S.settings.goal + '</button></span></div>' +
+    '<span class="row g12">' + weekLine() + '<button data-a="tab" data-t="settings" aria-label="Weekly goal: ' + weekCount(ws) + ' of ' + S.settings.goal + '. Change goal" class="tnum" style="border:0;background:none;color:var(--muted);font-size:15px;padding:6px 0"><b style="color:var(--text)">' + roll('week', weekCount(ws)).replace('<span ', '<span data-cnt="' + weekCount(ws) + '" ') + '</b>/' + S.settings.goal + '</button></span></div>' +
     (last ? '<button data-a="openDetail" data-id="' + last.id + '" class="row between divtop small muted" style="border:0;background:none;width:100%;padding-left:0;padding-right:0;padding-bottom:0;color:var(--muted)"><span class="row" style="gap:8px"><span style="display:inline-flex" aria-label="Last trained">' + ic('history', 15, 2.2) + '</span><b style="color:var(--text)">' + esc(last.name) + '</b><span class="sep" style="margin:0"></span><span>' + dWDM(last.start) + '</span></span>' + ic('chev', 16) + '</button>' : '') +
     '</section>';
   var lc = S.workouts.filter(function (w) { return w.kind === 'cardio'; })[0];
@@ -1592,7 +1592,7 @@ function shNote() {
     '<textarea id="noteTxt" class="ta" data-in="noteTxt" rows="5" placeholder="Write your note">' + esc(c.text || '') + '</textarea>' +
     (c.nid ? '<div class="grid2"><button class="btn block" style="background:var(--card2)" data-a="noteDel">Delete</button><button class="btn primary block" style="min-height:48px;font-size:16px" data-a="noteSave">Save</button></div>' : '<button class="btn primary block" data-a="noteSave">Save</button>');
 }
-var SHEETS = { dpick: shDraftPick, imp: shImport, cardio: shCardio, noteEx: shNoteEx, note: shNote, pick: shPick, delSplit: shDelSplit, busy: shBusy, overview: shOverview, swap: shSwap, variant: shVariant, end: shEnd, logw: shLogW };
+var SHEETS = { day: shDay, dpick: shDraftPick, imp: shImport, cardio: shCardio, noteEx: shNoteEx, note: shNote, pick: shPick, delSplit: shDelSplit, busy: shBusy, overview: shOverview, swap: shSwap, variant: shVariant, end: shEnd, logw: shLogW };
 
 /* ---------- views: library ---------- */
 function searchLib(q, g, eq) {
@@ -1699,7 +1699,7 @@ function vSummary() {
     '<div class="grid2"><button class="btn" style="background:var(--card2);min-height:46px" data-a="tplKeep">Keep</button><button class="btn" style="background:var(--accent);color:var(--on-accent);min-height:46px" data-a="tplUpdate">Update</button></div></section>' : '';
   return '<div class="col g6"><div class="rise blk"><div class="col g6"><span class="eyebrow">Workout complete</span><h1 class="h1" style="font-size:34px">' + esc(w.name) + '</h1></div></div><span class="muted small fup">' + dWDM(w.start) + '</span></div>' + upd + tiles + notesHtml(w) + prs + pl +
     (mus ? '<section class="col g8"><h2 class="label">Muscles hit</h2><div class="pills">' + mus + '</div></section>' : '') +
-    '<section class="col g8"><div class="row between"><h2 class="label">This week</h2><span class="tnum" style="font-size:14px"><b>' + wc + '</b> <span class="muted">of ' + goal + '</span></span></div><span class="dots wide" aria-hidden="true">' + weekDots() + '</span></section>' +
+    '<section class="col g8"><div class="row between"><h2 class="label">This week</h2><span class="tnum" style="font-size:14px"><b>' + wc + '</b> <span class="muted">of ' + goal + '</span></span></div>' + weekLine(true) + '</section>' +
     '<button class="btn primary block mt-auto" data-a="tab" data-t="home">Done</button>';
 }
 
@@ -1758,9 +1758,9 @@ function cCalHtml(c) {
   ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (d) { cells += '<span class="wd">' + d + '</span>'; });
   for (var i = 0; i < first; i++) cells += '<i></i>';
   for (var d = 1; d <= days; d++) {
-    var d0 = +new Date(y, mo, d), ds = dateStr(d0), tr = S.workouts.some(function (w) { return w.start >= d0 && w.start < addDays(d0, 1); });
+    var d0 = +new Date(y, mo, d), ds = dateStr(d0);
     var cls = 'cd' + (ds === c.date ? ' sel' : '') + (d0 === today ? ' t' : '');
-    cells += d0 > today ? '<span class="cd off"><span>' + d + '</span><i class="no"></i></span>' : '<button class="' + cls + '" data-a="cPickDay" data-t="' + ds + '" aria-label="' + d + ' ' + MOL[mo] + '"><span>' + d + '</span><i' + (tr ? '' : ' class="no"') + '></i></button>';
+    cells += d0 > today ? '<span class="cd off"><span>' + d + '</span><em></em></span>' : '<button class="' + cls + '" data-a="cPickDay" data-t="' + ds + '" aria-label="' + d + ' ' + MOL[mo] + '"><span>' + d + '</span><em>' + mark(kinds(d0, addDays(d0, 1))) + '</em></button>';
   }
   return '<h2 class="h2">Pick a day</h2>' +
     '<div class="row between"><button class="iconbtn" data-a="cMo" data-d="-1" aria-label="Previous month">' + ic('back') + '</button><b>' + MOL[mo] + ' ' + y + '</b><button class="iconbtn" data-a="cMo" data-d="1" aria-label="Next month"' + ((c.mo || 0) >= 0 ? ' disabled' : '') + '>' + ic('chev') + '</button></div>' +
@@ -1943,26 +1943,34 @@ function vProgress() {
 }
 function histRow(w) {
   var dd = new Date(w.start);
-  return swipeRow('<button class="item" style="min-height:64px" data-a="openDetail" data-id="' + w.id + '"><span class="datebox"><span>' + WD[dd.getDay()].toUpperCase() + '</span><b>' + dd.getDate() + '</b></span><span class="col g4 f1"><span class="row" style="gap:6px"><b>' + esc(w.name) + '</b>' + (w.star ? '<span class="stari">' + ic('starF', 14) + '</span>' : '') + '</span><span class="small muted tnum">' + (U.starOnly ? dDM(w.start) + SEP : '') + (w.kind === 'cardio' ? cardioSub(w) : Math.round((w.end - w.start) / 60000) + ' min' + SEP + thin(wVol(w)) + ' kg') + '</span></span><span class="chev">' + ic('chev', 18) + '</span></button>', swAct('histDel', 'data-id="' + w.id + '"', 'trash', 'Delete', 'del'));
+  return swipeRow('<button class="item" style="min-height:64px" data-a="openDetail" data-id="' + w.id + '"><span class="datebox"><span>' + WD[dd.getDay()].toUpperCase() + '</span><b>' + dd.getDate() + '</b></span><span class="col g4 f1"><span class="row" style="gap:7px"><b>' + esc(w.name) + '</b>' + (w.kind === 'cardio' ? '<span class="hpi">' + ic('pulse', 17, 2.2) + '</span>' : '') + (w.star ? '<span class="stari">' + ic('starF', 14) + '</span>' : '') + '</span><span class="small muted tnum">' + (U.starOnly ? dDM(w.start) + SEP : '') + histSub(w) + '</span></span><span class="chev">' + ic('chev', 18) + '</span></button>', swAct('histDel', 'data-id="' + w.id + '"', 'trash', 'Delete', 'del'));
 }
+function dayList(t) { return S.workouts.filter(function (w) { return w.start >= t && w.start < addDays(t, 1) && (!U.kf || (w.kind === 'cardio') === (U.kf === 'c')); }).reverse(); }
+function shDay() {
+  return '<h2 class="h2">' + dWDM(U.dayT) + '</h2><div class="col g6">' + dayList(U.dayT).map(function (w) {
+    return '<button class="item" style="min-height:64px" data-a="openDetail" data-id="' + w.id + '"><span class="dmk">' + mark(w.kind === 'cardio' ? { c: 1 } : { s: 1 }) + '</span><span class="col g4 f1"><b>' + esc(w.name) + '</b><span class="small muted tnum">' + histSub(w) + '</span></span><span class="chev">' + ic('chev', 18) + '</span></button>';
+  }).join('') + '</div>';
+}
+function histSub(w) { return w.kind === 'cardio' ? cardioSub(w) : Math.round((w.end - w.start) / 60000) + ' min' + SEP + thin(wVol(w)) + ' kg'; }
 function vAttendance() {
   var base = new Date(); base.setDate(1); base.setHours(0, 0, 0, 0); base.setMonth(base.getMonth() + (U.calOff || 0));
-  var y = base.getFullYear(), mo = base.getMonth(), first = (base.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), today = dayStart(Date.now()), cells = '', cnt = 0;
+  var y = base.getFullYear(), mo = base.getMonth(), first = (base.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), today = dayStart(Date.now()), cells = '', nS = 0, nC = 0, kf = U.kf;
   ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (d) { cells += '<span class="wd">' + d + '</span>'; });
   for (var i = 0; i < first; i++) cells += '<i></i>';
   for (var d = 1; d <= days; d++) {
     var d0 = +new Date(y, mo, d), d1 = +new Date(y, mo, d + 1);
-    var tw = S.workouts.filter(function (w) { return w.start >= d0 && w.start < d1; }), tr = tw.length; if (tr) cnt++;
+    var kk = kinds(d0, d1); nS += kk.s; nC += kk.c;
+    if (kf) kk[kf === 's' ? 'c' : 's'] = 0;
     var dl = d + ' ' + MOL[mo];
-    cells += tr ? '<button class="cd' + (d0 === today ? ' t' : '') + '" data-a="calDay" data-id="' + tw[tw.length - 1].id + '" aria-label="' + dl + ' ' + esc(tw[tw.length - 1].name) + '"><span>' + d + '</span><i></i></button>' : '<span class="cd' + (d0 === today ? ' t' : '') + '"><span>' + d + '</span><i class="no"></i></span>';
+    cells += kk.s + kk.c ? '<button class="cd' + (d0 === today ? ' t' : '') + '" data-a="calDay" data-t="' + d0 + '" aria-label="' + dl + (kk.s ? ' strength' : '') + (kk.c ? ' cardio' : '') + '"><span>' + d + '</span><em>' + mark(kk) + '</em></button>' : '<span class="cd' + (d0 === today ? ' t' : '') + '"><span>' + d + '</span><em></em></span>';
   }
   var m0 = +new Date(y, mo, 1), m1 = +new Date(y, mo + 1, 1);
   var starBtn = '<button class="starbtn' + (U.starOnly ? ' on' : '') + '" data-a="starFilter" aria-pressed="' + !!U.starOnly + '" aria-label="Show starred workouts">' + ic(U.starOnly ? 'starF' : 'star', 16, 2) + '</button>';
   var so = !!U.starOnly, sl = so ? S.workouts.filter(function (w) { return w.star; }).map(histRow).join('') : '';
-  var list = so ? '' : S.workouts.filter(function (w) { return w.start >= m0 && w.start < m1; }).map(histRow).join('');
+  var list = so ? '' : S.workouts.filter(function (w) { return w.start >= m0 && w.start < m1 && (!kf || (w.kind === 'cardio') === (kf === 'c')); }).map(histRow).join('');
   return '<div class="histtop"><div class="calfold' + (so ? ' shut' : '') + '"' + (so ? ' aria-hidden="true" inert' : '') + '><div class="row between"><button class="iconbtn" data-a="cal" data-d="-1" aria-label="Previous month">' + ic('back') + '</button><b>' + MOL[mo] + ' ' + y + '</b><button class="iconbtn" data-a="cal" data-d="1" aria-label="Next month"' + ((U.calOff || 0) >= 0 ? ' disabled' : '') + '>' + ic('chev') + '</button></div>' +
     '<div class="cal">' + cells + '</div></div>' +
-    '<div class="row between small muted" style="min-height:36px">' + (so ? '<b style="font-size:17px;color:var(--text)">Starred</b>' : '<span class="row" style="gap:14px"><span><b style="color:var(--text)">' + cntSpan(cnt) + '</b> training days</span><span><b style="color:var(--text)">' + cntSpan(streak()) + '</b> week streak</span></span>') + starBtn + '</div></div>' +
+    '<div class="row between small muted" style="min-height:36px">' + (so ? '<b style="font-size:17px;color:var(--text)">Starred</b>' : '<span class="row lgd">' + [['s', nS, 'Strength'], ['c', nC, 'Cardio']].map(function (x) { var on = kf === x[0]; return '<button data-a="kFilter" data-k="' + x[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + mark(x[0] === 's' ? { s: 1 } : { c: 1 }) + '<span><b>' + cntSpan(x[1]) + '</b> ' + x[2] + '</span></button>'; }).join('') + '</span>') + starBtn + '</div></div>' +
     (so ? '<div class="col g6 hlist">' + (sl || '<p class="muted" style="margin:0">No starred workouts yet</p>') + '</div>' : (list ? '<div class="col g6 hlist">' + list + '</div>' : '<div class="hlist"></div>'));
 }
 function vMuscles() {
@@ -2123,7 +2131,11 @@ var H = {
   resume: function () { U.stack = []; U.route = 'workout'; U.sheet = null; render(); scrTop(); },
   resumeOv: function () { U.stack = []; U.route = 'workout'; U.sheet = S.active.exercises.length ? 'overview' : null; render(); scrTop(); },
   minimize: function () { tab('home'); },
-  calDay: function (d) { H.openDetail(d); },
+  calDay: function (d) {
+    var l = dayList(+d.t); if (l.length === 1) return H.openDetail({ id: l[0].id });
+    U.dayT = +d.t; U.sheet = 'day'; render();
+  },
+  kFilter: function (d) { U.kf = U.kf === d.k ? null : d.k; render(); },
   openDetail: function (d) { U.detailId = d.id; U.delConfirm = false; go('detail'); },
   histDel: function (d) { H.delAsk(d, null, null, true); },
   delAsk: function (d, b, ev, stay) {

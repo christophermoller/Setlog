@@ -1,5 +1,5 @@
-// Setlog 5ad588c0af: opens from the phone at once. A new version downloads in the background and shows on the next launch
-var V = '5ad588c0af', C = 'setlog-' + V, FILES = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+// Setlog 47e749dd37: opens from the phone at once. A new version downloads in the background and shows on the next launch
+var V = '47e749dd37', C = 'setlog-' + V, FILES = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(fetch('index.html?v=' + V, { cache: 'reload' }).then(function (r) {
