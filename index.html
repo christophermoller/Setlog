@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Setlog">
 <meta name="theme-color" content="#1B1B1D">
-<meta name="setlog-version" content="db027a72d6">
+<meta name="setlog-version" content="40601a94c3">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>html,body{margin:0;height:100%;background:#1B1B1D}@media (display-mode: standalone),(display-mode: fullscreen){html:root,html:root body{height:100vh}
@@ -145,13 +145,14 @@ button:disabled{opacity:.4;cursor:default}
 .btn.noteon{background:var(--accent)!important;color:var(--on-accent)}
 .nlast{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
 .nlast-m{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:600;color:var(--muted)}
-.nlast-m b{display:flex;gap:10px;font-weight:600;color:var(--text);opacity:.9}.nlast-m b span:first-child:not(:last-child){color:var(--muted)}
+.nlast-m b{font-size:15px;font-weight:600;color:var(--text)}.nlast-i{display:flex;flex-direction:column;gap:4px}.nlast-i + .nlast-i{margin-top:8px}
 .nlast p{margin:0;font-size:15px;line-height:1.45;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .notes{display:flex;flex-direction:column;border-radius:16px;background:var(--card);overflow:hidden}
 .nsec{display:flex;flex-direction:column;gap:4px;border:0;background:none;color:var(--text);text-align:left;padding:12px 16px}
 .nsec + .nsec{box-shadow:inset 0 1px 0 var(--line)}
-.nsec b{font-size:15px}
-.nsec span{font-size:15px;color:var(--muted);white-space:pre-wrap;line-height:1.45}
+.nsec b{font-size:15px}.nh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.nh em{font-style:normal;font-size:14px;color:var(--muted);flex:none}
+.nchip{min-height:36px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.nchip span{font-weight:500;opacity:.65}
+.nsec .nt{font-size:15px;color:var(--muted);white-space:pre-wrap;line-height:1.45}
 .ccard{display:flex;align-items:center;gap:12px;width:100%;border:0;color:var(--text);text-align:left;padding:14px 16px 14px 20px;border-radius:20px;min-height:64px}
 .cico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--card2);color:var(--accent-text)}
 .cplus{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--text);background:var(--btn);box-shadow:var(--btnrim)}
@@ -1569,31 +1570,46 @@ function shPick() {
 }
 function shNoteEx() {
   var ex = curEx(); if (!ex) return '';
-  return '<div class="col g4"><span class="eyebrow">Note</span><h2 class="h2">' + esc(exName(ex.exId)) + '</h2></div>' +
+  return '<div class="col g4"><span class="eyebrow">Note</span><h2 class="h2">' + esc(exName(ex.exId)) + '</h2>' + (ex.variant ? '<span class="small muted">' + esc(ex.variant) + '</span>' : '') + '</div>' +
     '<textarea id="noteIn" class="ta" data-in="noteEx" rows="4" placeholder="Add a note" style="min-height:104px">' + esc(ex.note || '') + '</textarea>' +
     lastNoteHtml(ex) +
     '<button class="btn block" style="background:var(--card2)" data-a="closeSheet">Done</button>';
 }
-function lastNote(exId) {
-  var best = null;
+/* what a note is about: exercise and equipment. n.va holds the equipment next to n.ex; notes from before that take it from the workout */
+function noteRefs(w, n) {
+  var o = [], add = function (x, v) { if (!o.some(function (r) { return r.x === x && r.v === v; })) o.push({ x: x, v: v }); };
+  (n.ex || []).forEach(function (x, i) {
+    if (n.va && n.va[i] != null) return add(x, n.va[i]);
+    var es = (w.exercises || []).filter(function (e) { return e.exId === x; });
+    if (es.length) es.forEach(function (e) { add(x, e.variant || ''); }); else add(x, '');
+  });
+  return o;
+}
+function refVars(refs, x) { return refs.filter(function (r) { return r.x === x && r.v; }).map(function (r) { return esc(r.v); }).join(SEP); }
+/* newest note on the same equipment, then a newer one on other equipment if there is one */
+function lastNotes(ex) {
+  var same = null, other = null;
   S.workouts.forEach(function (w) {
     (w.notes || []).forEach(function (n) {
-      if (!n.text || !n.text.trim() || (n.ex || []).indexOf(exId) < 0) return;
-      if (!best || w.start > best.w.start) best = { w: w, n: n };
+      if (!n.text || !n.text.trim() || (n.ex || []).indexOf(ex.exId) < 0) return;
+      var r = noteRefs(w, n), hit = { w: w, n: n, v: refVars(r, ex.exId) };
+      if (r.some(function (q) { return q.x === ex.exId && q.v === (ex.variant || ''); })) { if (!same || w.start > same.w.start) same = hit; }
+      else if (!other || w.start > other.w.start) other = hit;
     });
   });
-  return best;
+  return [same, other && (!same || other.w.start > same.w.start) ? other : null].filter(Boolean);
 }
 function lastNoteHtml(ex) {
-  var l = lastNote(ex.exId); if (!l) return '';
-  var we = (l.w.exercises || []).filter(function (e) { return e.exId === ex.exId; })[0];
-  var vr = we && we.variant && we.variant !== ex.variant ? '<span>' + esc(we.variant) + '</span>' : '';
-  return '<div class="nlast"><div class="nlast-m"><span>Last time</span><b>' + vr + '<span>' + dWDM(l.w.start) + '</span></b></div><p>' + esc(l.n.text.trim()) + '</p></div>';
+  var l = lastNotes(ex); if (!l.length) return '';
+  return '<div class="nlast"><h3 class="label">Last time</h3>' + l.map(function (h) {
+    return '<div class="nlast-i"><div class="nlast-m"><b>' + (h.v || esc(exName(ex.exId))) + '</b><span>' + dWDM(h.w.start) + '</span></div><p>' + esc(h.n.text.trim()) + '</p></div>';
+  }).join('') + '</div>';
 }
+function refIx(a, r) { for (var i = 0; i < a.length; i++) if (a[i].x === r.x && a[i].v === r.v) return i; return -1; }
 function shNote() {
   var c = U.noteCtx, w = c && S.workouts.filter(function (x) { return x.id === c.wid; })[0]; if (!w) return '';
-  var ids = []; w.exercises.forEach(function (e) { if (ids.indexOf(e.exId) < 0) ids.push(e.exId); });
-  var chips = ids.map(function (id) { var on = c.ex.indexOf(id) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" style="min-height:36px;font-size:14px;display:inline-flex;align-items:center;gap:6px' + (on ? '' : ';background:var(--card2)') + '" data-a="noteTog" data-x="' + id + '">' + (on ? ic('check', 14) : '') + esc(exName(id)) + '</button>'; }).join('');
+  var refs = []; w.exercises.map(function (e) { return { x: e.exId, v: e.variant || '' }; }).concat(c.ex).forEach(function (r) { if (refIx(refs, r) < 0) refs.push(r); });
+  var chips = refs.map(function (r) { var on = refIx(c.ex, r) >= 0; return '<button class="chip nchip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-a="noteTog" data-x="' + r.x + '" data-v="' + esc(r.v) + '">' + esc(exName(r.x)) + (r.v ? '<span>' + esc(r.v) + '</span>' : '') + '</button>'; }).join('');
   return '<h2 class="h2">' + (c.nid ? 'Edit note' : 'New note') + '</h2>' +
     '<div class="col g6"><span class="small muted">About</span><div class="row g6" style="flex-wrap:wrap">' + chips + '</div></div>' +
     '<textarea id="noteTxt" class="ta" data-in="noteTxt" rows="5" placeholder="Write your note">' + esc(c.text || '') + '</textarea>' +
@@ -1682,10 +1698,14 @@ function analyze(w) {
   });
   return { prs: prs, plateau: plateau, muscles: muscles };
 }
-function noteHead(n) { var ids = (n.ex || []).filter(function (x, i, a) { return a.indexOf(x) === i; }); return ids.length ? ids.map(exName).join(' + ') : 'Workout'; }
+function noteHead(w, n) {
+  var refs = noteRefs(w, n), ids = refs.map(function (r) { return r.x; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+  if (!ids.length) return '<b>' + esc(w.kind === 'cardio' ? w.name : 'Workout') + '</b>';
+  return ids.map(function (x) { return '<span class="nh"><b>' + esc(exName(x)) + '</b><em>' + refVars(refs, x) + '</em></span>'; }).join('');
+}
 function notesHtml(w) {
   var ns = (w.notes || []).filter(function (n) { return n.text && n.text.trim(); });
-  var list = ns.map(function (n) { return '<button class="nsec" data-a="noteEdit" data-w="' + w.id + '" data-n="' + n.id + '"><b>' + esc(w.kind === 'cardio' && !(n.ex || []).length ? w.name : noteHead(n)) + '</b><span>' + esc(n.text.trim()) + '</span></button>'; }).join('');
+  var list = ns.map(function (n) { return '<button class="nsec" data-a="noteEdit" data-w="' + w.id + '" data-n="' + n.id + '">' + noteHead(w, n) + '<span class="nt">' + esc(n.text.trim()) + '</span></button>'; }).join('');
   return '<section class="col g8"><div class="row between"><h2 class="label">Notes</h2><span class="row" style="gap:6px"><button class="starbtn' + (w.star ? ' on' : '') + (U.starPop === w.id ? ' pop' : '') + '" data-a="starToggle" data-w="' + w.id + '" aria-pressed="' + !!w.star + '" aria-label="Mark as important">' + ic(w.star ? 'starF' : 'star', 16, 2) + '</button><button class="btn ghost" style="min-height:32px;padding:0 0 0 8px;color:var(--text)" data-a="noteAdd" data-w="' + w.id + '">' + ic('plus', 16) + 'Add</button></span></div>' + (list ? '<div class="notes">' + list + '</div>' : '') + '</section>';
 }
 function vSummary() {
@@ -2079,7 +2099,7 @@ function finishWorkout(endAt) {
   var a = S.active;
   var w = { v: 2, id: a.id, name: a.name, splitId: a.splitId, tplId: a.tplId, start: a.start, end: endAt || Date.now(),
     exercises: a.exercises.map(function (e) { return { exId: e.exId, variant: e.variant, ss: e.ss || null, sets: e.sets.filter(function (s) { return s.done; }).map(function (s) { var o = { a: isNaN(num(s.a)) ? 0 : num(s.a), warm: !!s.warm }; o.b = s.b == null ? null : (isNaN(num(s.b)) ? 0 : num(s.b)); return o; }) }; }).filter(function (e) { return e.sets.length; }) };
-  w.notes = a.exercises.filter(function (e) { return e.note && e.note.trim(); }).map(function (e) { return { id: uid(), ex: [e.exId], text: e.note.trim() }; });
+  w.notes = a.exercises.filter(function (e) { return e.note && e.note.trim(); }).map(function (e) { return { id: uid(), ex: [e.exId], va: [e.variant || ''], text: e.note.trim() }; });
   S.workouts.unshift(w); S.workouts.sort(function (x, y) { return y.start - x.start; }); saveWorkout(w);
   var sp = splitById(a.splitId);
   if (sp && a.tplId) { var i = sp.workouts.map(function (x) { return x.id; }).indexOf(a.tplId); if (i >= 0) { sp.next = (i + 1) % sp.workouts.length; saveSplit(sp); } }
@@ -2435,24 +2455,24 @@ var H = {
   noteAdd: function (d) { U.noteCtx = { wid: d.w, nid: null, ex: [], text: '' }; U.sheet = 'note'; render(); },
   noteEdit: function (d) {
     var w = S.workouts.filter(function (x) { return x.id === d.w; })[0], n = w && (w.notes || []).filter(function (x) { return x.id === d.n; })[0]; if (!n) return;
-    U.noteCtx = { wid: d.w, nid: n.id, ex: (n.ex || []).slice(), text: n.text || '' }; U.sheet = 'note'; render();
+    U.noteCtx = { wid: d.w, nid: n.id, ex: noteRefs(w, n), text: n.text || '' }; U.sheet = 'note'; render();
   },
   starToggle: function (d) { var w = S.workouts.filter(function (x) { return x.id === d.w; })[0]; if (!w) return; haptic(); w.star = !w.star; saveWorkout(w); U.starPop = w.star ? w.id : null; render(); U.starPop = null; },
   starFilter: function () { morph('#screen .calfold', function () { U.starOnly = !U.starOnly; render(); }); var l = $('#screen .hlist'); if (l) l.classList.add('hfade'); },
   noteTog: function (d) {
-    var c = U.noteCtx, e = c.ex, i = e.indexOf(d.x);
+    var c = U.noteCtx, e = c.ex, q = { x: d.x, v: d.v || '' }, i = refIx(e, q);
     if (!c.nid && !e.length && !(c.text || '').trim()) {
-      var w = S.workouts.filter(function (x) { return x.id === c.wid; })[0], n = w && (w.notes || []).filter(function (x) { return x.ex && x.ex.length === 1 && x.ex[0] === d.x; })[0];
-      if (n) { c.nid = n.id; c.ex = n.ex.slice(); c.text = n.text || ''; render(); return; }
+      var w = S.workouts.filter(function (x) { return x.id === c.wid; })[0], n = w && (w.notes || []).filter(function (x) { return x.ex && x.ex.length === 1 && x.ex[0] === d.x && refIx(noteRefs(w, x), q) >= 0; })[0];
+      if (n) { c.nid = n.id; c.ex = noteRefs(w, n); c.text = n.text || ''; render(); return; }
     }
-    if (i >= 0) e.splice(i, 1); else e.push(d.x); render();
+    if (i >= 0) e.splice(i, 1); else e.push(q); render();
   },
   noteSave: function () {
     var c = U.noteCtx, w = c && S.workouts.filter(function (x) { return x.id === c.wid; })[0]; if (!w) return;
     w.notes = w.notes || [];
-    var txt = (c.text || '').trim();
-    if (c.nid) { var n = w.notes.filter(function (x) { return x.id === c.nid; })[0]; if (n) { if (txt) { n.text = txt; n.ex = c.ex.slice(); } else w.notes = w.notes.filter(function (x) { return x.id !== c.nid; }); } }
-    else if (txt) w.notes.push({ id: uid(), ex: c.ex.slice(), text: txt });
+    var txt = (c.text || '').trim(), ex = c.ex.map(function (r) { return r.x; }), va = c.ex.map(function (r) { return r.v; });
+    if (c.nid) { var n = w.notes.filter(function (x) { return x.id === c.nid; })[0]; if (n) { if (txt) { n.text = txt; n.ex = ex; n.va = va; } else w.notes = w.notes.filter(function (x) { return x.id !== c.nid; }); } }
+    else if (txt) w.notes.push({ id: uid(), ex: ex, va: va, text: txt });
     saveWorkout(w); U.noteCtx = null; U.sheet = null; render();
   },
   noteDel: function () {

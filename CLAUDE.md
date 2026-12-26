@@ -9,3 +9,4 @@ Chris's workout tracker. Vanilla JS single-file app.
 - Commit and push to `main` after building; Pages deploys automatically.
 - The service worker opens the app from cache at once; a new version downloads in the background and shows on the next launch. `tools/build.py` stamps the version in `index.html` and `sw.js`.
 - Never commit a user's exported data (`setlog-*.json`); the repo is public.
+- Notes on a workout: `n.ex` lists exercise ids and the optional `n.va` lists the equipment at the same index. Older notes have no `va`; `noteRefs()` then reads it from the workout.
